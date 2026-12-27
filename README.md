@@ -9,11 +9,11 @@ Deploy: Vercel (auto-deploy from `main`) · Node.js **>=20.9** (CI uses 24)
 
 ## Features
 
-- **Home page** — hero, selected work (MAET, GatePass, Crucible, Flight Agent Evaluator), more projects, an interactive look-ahead bias demo, experience, services, about, stack, contact.
-- **Case studies** — statically generated at `/work/maet`, `/work/gatepass` and `/work/crucible` from `src/components/case-study/data.ts`; each lists its sources.
+- **Home page** — hero, selected work (MAET, GatePass, Crucible, Flight Agent Evaluator), more projects, an interactive look-ahead bias demo, the RegimeShift result, experience, services, about, stack, contact.
+- **Case studies** — statically generated at `/work/maet`, `/work/gatepass`, `/work/crucible` and `/work/flight-agent-evaluator` from `src/components/case-study/data.ts`; each lists its sources.
 - **Contact form** — client-side field validation, server-side Zod validation, honeypot, per-IP rate limit, same-origin check, optional Cloudflare Turnstile, delivery through Resend. Without email configuration it falls back to a `mailto:` link.
 - **Dark / light theme** — dark by default, follows the OS preference until toggled, stored in `localStorage` (`tanmay-portfolio-theme`) and applied by a blocking inline script before hydration, so there is no flash of the wrong theme.
-- **"Last commit" footer label** — `/api/commits` reads the GitHub public events feed (falls back to the latest commit of recently pushed repos) and hides itself when GitHub is unavailable or rate-limited.
+- **"Last pushed to" label** — `/api/commits` reads the GitHub public events feed (falls back to the latest commit of recently pushed repos) and hides itself when GitHub is unavailable or rate-limited.
 - **SEO** — metadata, generated Open Graph image (`/opengraph-image`), `robots.txt`, `sitemap.xml`, canonical URLs, custom 404 and error pages.
 - **Security** — strict headers and CSP, CSP violation reports at `/api/csp-report`, bounded request bodies, sanitized logs. See [SECURITY.md](./SECURITY.md).
 - **Accessibility** — skip link, keyboard-trapped mobile menu with scroll lock, visible focus, CSS-only reveals that respect `prefers-reduced-motion`, labelled form errors (`aria-invalid` / `aria-describedby`).
@@ -97,7 +97,7 @@ public/                          # portrait, resume PDFs, case-study screenshots
 - Experience, services, stack and about (education, activities, now): the matching `*-section.tsx` file.
 - Resume: replace `public/resume.pdf` (`public/Tanmay_CV.pdf` is a byte-identical copy kept for old links).
 
-Content rule: every claim on the site comes from the project's own README/docs or the resume. No unverified metrics.
+Content rule: every claim on the site comes from the project's own README/docs, the resume or Tanmay's LinkedIn posts. No unverified metrics.
 
 ## Known limitations
 

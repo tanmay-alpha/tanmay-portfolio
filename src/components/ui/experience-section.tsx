@@ -1,36 +1,48 @@
+import type { ReactNode } from "react";
+
 type Experience = {
   company: string;
-  role: string;
-  dates: string;
-  bullets: ReadonlyArray<string>;
+  role?: string;
+  dates?: string;
+  body: ReactNode;
 };
 
 const EXPERIENCE: ReadonlyArray<Experience> = [
   {
     company: "TradeVed Fintech Labs",
-    role: "Quantitative Research Intern (remote)",
+    role: "Quantitative Research Intern",
     dates: "Jun 2026 – Jul 2026",
-    bullets: [
-      "Worked on the stock screener's filter logic, data validation and UI workflows.",
-      "Backtested systematic strategies on historical NSE data in Python and Pandas.",
-    ],
+    body: "Worked on their stock screener: the filters, the data checks and the UI. Also backtested strategies on old NSE data in Python.",
   },
   {
     company: "Dynamic Bubble",
     role: "Web Developer Intern (remote)",
     dates: "May 2026 – Present",
-    bullets: [
-      "Built and deployed the company's website (dynamicbubble.agency) from scratch with React, Node.js and MongoDB.",
-      "Keep shipping features, UI improvements and performance work on the live site.",
-    ],
+    body: (
+      <>
+        Built their website from scratch in React, Node.js and MongoDB, and I
+        still look after it.{" "}
+        {/* Inline padding grows the tap area without changing line height. */}
+        <a
+          href="https://dynamicbubble.agency"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="py-3.5 font-medium text-text-1 underline decoration-border-strong decoration-1 underline-offset-[5px] transition-colors hover:text-accent hover:decoration-current"
+        >
+          dynamicbubble.agency
+        </a>
+      </>
+    ),
   },
   {
     company: "Shipd by Datacurve",
     role: "AI training data contributor",
     dates: "May 2026 – Present",
-    bullets: [
-      "Designed 10+ coding challenges for Shipd's AI training pipeline (details confidential).",
-    ],
+    body: "Wrote 10+ coding problems that go into training AI models. They’re confidential, so I can’t show them.",
+  },
+  {
+    company: "Other paid AI work",
+    body: "I also take contract tasks through Outlier, Turing, Meera and DataAnnotation, checking AI output and data quality. I’m a contractor there, not an employee.",
   },
 ];
 
@@ -39,43 +51,32 @@ export function ExperienceSection() {
     <section id="experience" className="section">
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-          <h2 className="section-heading">Where I&rsquo;ve worked</h2>
+          <h2 className="section-heading">Work so far</h2>
           <a href="/resume.pdf" className="text-link">
-            Full resume (PDF)
+            Resume (PDF)
           </a>
         </div>
 
-        <ol className="mt-10">
+        <ol className="mt-6 lg:mt-10">
           {EXPERIENCE.map((entry) => (
             <li
               key={entry.company}
-              className="grid gap-x-10 gap-y-3 border-t border-border py-8 md:grid-cols-[5fr_7fr]"
+              className="grid grid-cols-1 gap-x-10 gap-y-3 border-t border-border py-6 last:pb-0 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-8"
             >
               <div>
                 <h3 className="item-heading">{entry.company}</h3>
-                <p className="mt-1 text-[15px] text-text-1">{entry.role}</p>
-                <p className="mt-1 text-[14px] tabular-nums text-text-3">
-                  {entry.dates}
-                </p>
+                {entry.role && (
+                  <p className="mt-1 text-[15px] text-text-1">{entry.role}</p>
+                )}
+                {entry.dates && (
+                  <p className="mt-1 text-[14px] tabular-nums text-text-3">
+                    {entry.dates}
+                  </p>
+                )}
               </div>
-              <ul className="space-y-2">
-                {entry.bullets.map((bullet) => (
-                  <li key={bullet} className="body-text">
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
+              <p className="body-text">{entry.body}</p>
             </li>
           ))}
-          <li className="grid gap-x-10 gap-y-3 border-t border-border pt-8 md:grid-cols-[5fr_7fr]">
-            <h3 className="item-heading">Independent contributions</h3>
-            <p className="body-text">
-              I also take paid AI-evaluation and data-quality assignments
-              through Shipd, Outlier, Turing, Meera and DataAnnotation. These
-              are contractor tasks, not employment with those platforms, and
-              the client work is confidential.
-            </p>
-          </li>
         </ol>
       </div>
     </section>

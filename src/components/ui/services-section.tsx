@@ -1,54 +1,42 @@
-type Service = {
-  title: string;
-  body: string;
-  evidence: string;
-};
-
-const SERVICES: ReadonlyArray<Service> = [
+const SERVICES: ReadonlyArray<{ title: string; body: string }> = [
   {
-    title: "Web applications",
-    body: "Responsive sites, business portals, dashboards and full-stack apps.",
-    evidence: "GatePass, FinCalc India",
+    title: "Websites and dashboards",
+    body: "Business sites, admin panels and full web apps.",
   },
   {
-    title: "Backend and data systems",
-    body: "APIs, databases, authentication, data processing and automation.",
-    evidence: "GatePass, MAET",
+    title: "Backends",
+    body: "APIs, databases, logins and the boring automation nobody wants to do by hand.",
   },
   {
-    title: "Applied AI and ML",
-    body: "Practical AI integrations, evaluation tooling and data workflows.",
-    evidence: "Flight Agent Evaluator, Crucible, Lumint",
+    title: "AI features",
+    body: "Adding a model to your product, and testing that it behaves.",
   },
   {
-    title: "Financial technology",
-    body: "Dashboards, research tools, screening interfaces and analytical tools.",
-    evidence: "MAET, RegimeShift, TradeVed internship",
+    title: "Finance tools",
+    body: "Screeners, calculators and research dashboards.",
   },
 ];
 
 export function ServicesSection() {
   return (
     <section id="services" className="section">
-      <div className="shell grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+      <div className="shell grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <h2 className="section-heading">What I can help build</h2>
+          <h2 className="section-heading">Hire me</h2>
           <p className="body-text mt-5">
-            Selected projects, one person, direct communication.
+            It&rsquo;s just me, so you&rsquo;ll be talking to the person
+            writing the code.
           </p>
           <a href="#contact" className="btn-primary mt-8">
-            Discuss a project
+            Tell me about it
           </a>
         </div>
 
-        <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-x-10 gap-y-7 sm:grid-cols-2 sm:gap-y-10">
           {SERVICES.map((service) => (
             <li key={service.title}>
               <h3 className="item-heading">{service.title}</h3>
               <p className="body-text mt-2">{service.body}</p>
-              <p className="mt-3 text-[14px] text-text-3">
-                Seen in {service.evidence}
-              </p>
             </li>
           ))}
         </ul>

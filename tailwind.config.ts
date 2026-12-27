@@ -13,6 +13,7 @@ const config: Config = {
         border: "var(--border)",
         "border-strong": "var(--border-strong)",
         accent: "var(--accent)",
+        marker: "var(--marker)",
         success: "var(--success)",
         error: "var(--error)",
         "text-1": "var(--text-1)",
@@ -23,8 +24,7 @@ const config: Config = {
         DEFAULT: "var(--border)",
       },
       fontFamily: {
-        sans: ["var(--font-inter-tight)", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
+        sans: ["var(--font-mona)", "system-ui", "sans-serif"],
       },
     },
   },

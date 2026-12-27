@@ -214,10 +214,9 @@ export function ContactSection() {
       <div className="shell">
         <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
           <div className="min-w-0">
-            <h2 className="section-heading">Have a project in mind?</h2>
+            <h2 className="section-heading">Got something to build?</h2>
             <p className="body-text mt-5">
-              Tell me what you&apos;re building and what you need. I usually
-              reply within a couple of days.
+              Tell me what it is. I usually reply in a couple of days.
             </p>
             <ul className="mt-8">
               {PROFILE_LINKS.map((link) => (

@@ -5,56 +5,81 @@
 :root {
   color-scheme: dark;
 
-  /* Backgrounds */
-  --bg:           #07080E;
-  --surface:      #10131D;
-  --surface-2:    #181C2A;
+  /* Navy taken from the portrait's blue shirt and dark blazer. */
+  --bg:           #0F1622;
+  --surface:      #172131;
+  --surface-2:    #202C40;
 
-  /* Borders */
-  --border:        rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.2);
+  --border:        rgba(196, 215, 250, 0.13);
+  --border-strong: rgba(196, 215, 250, 0.3);
 
-  /* Signature accent: warm amber */
-  --accent:        #E8B84B;
-  --accent-glow:   rgba(232, 184, 75, 0.16);
+  --accent:        #A9CBFF;
+  --accent-glow:   rgba(169, 203, 255, 0.2);
+  --marker:        #FF8A5B;
 
-  /* Status */
-  --success:       #5CCB8A;
-  --error:         #F87171;
+  --success:       #7BD8A0;
+  --error:         #FF9A8B;
 
   /* Text hierarchy, strongest to weakest */
-  --text-1:        #F0F2F8;
-  --text-2:        #AEB5C5;
-  --text-3:        #8A92A5;
-  --text-on-accent: #07080E;
+  --text-1:        #F1F4F9;
+  --text-2:        #B7C1D1;
+  --text-3:        #909CB1;
+  --text-on-accent: #0F1622;
+
+  /* Backdrops behind project screenshots, matched to each product. */
+  --mat-blue:      #2F5FE0;
+  --mat-green:     #12392B;
+  --mat-orange:    #E2632A;
 
   /* Scrim for the .nav-scrolled state (matches bg + alpha). */
-  --nav-scrim:     rgba(7, 8, 14, 0.88);
+  --nav-scrim:     rgba(15, 22, 34, 0.9);
 }
 
 /* Light mode tokens, toggled via data-theme="light" on <html>. */
 html[data-theme="light"] {
   color-scheme: light;
 
-  --bg:           #F7F6F1;
+  --bg:           #F5F7FB;
   --surface:      #FFFFFF;
-  --surface-2:    #EFEDE5;
+  --surface-2:    #E6ECF6;
 
-  --border:        rgba(15, 18, 30, 0.12);
-  --border-strong: rgba(15, 18, 30, 0.26);
+  --border:        rgba(18, 26, 40, 0.13);
+  --border-strong: rgba(18, 26, 40, 0.3);
 
-  --accent:        #855A12;
-  --accent-glow:   rgba(133, 90, 18, 0.16);
+  --accent:        #1D4FC4;
+  --accent-glow:   rgba(29, 79, 196, 0.16);
+  --marker:        #C2410C;
 
-  --success:       #1B6E43;
+  --success:       #176B45;
   --error:         #B42318;
 
-  --text-1:        #15182B;
-  --text-2:        #434A5E;
-  --text-3:        #5D6579;
+  --text-1:        #121A28;
+  --text-2:        #3F4B5F;
+  --text-3:        #59657A;
   --text-on-accent: #FFFFFF;
 
-  --nav-scrim:     rgba(247, 246, 241, 0.9);
+  --nav-scrim:     rgba(245, 247, 251, 0.92);
+}
+
+/* One pale blue band in the middle of the page, same in both themes. */
+.band,
+html[data-theme="light"] .band {
+  color-scheme: light;
+
+  --bg:           #B9D3FB;
+  --surface:      #DCE9FE;
+  --surface-2:    #C6DAFA;
+  --border:        rgba(15, 27, 51, 0.16);
+  --border-strong: rgba(15, 27, 51, 0.36);
+  --accent:        #0F1B33;
+  --marker:        #C2410C;
+  --text-1:        #0F1B33;
+  --text-2:        #293A5B;
+  --text-3:        #3E4F70;
+  --text-on-accent: #FFFFFF;
+
+  background-color: var(--bg);
+  color: var(--text-1);
 }
 
 html {
@@ -65,7 +90,7 @@ html,
 body {
   background-color: var(--bg);
   color: var(--text-1);
-  font-family: var(--font-inter-tight), system-ui, sans-serif;
+  font-family: var(--font-mona), system-ui, sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -113,24 +138,34 @@ body {
 
   /* ─── Typography ───────────────────────────────────────────────── */
   .hero-name {
-    font-size: clamp(56px, 9vw, 116px);
+    font-size: clamp(58px, 18.5vw, 116px);
+    font-stretch: 118%;
     font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.99;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+
+  @media (min-width: 768px) {
+    .hero-name {
+      font-size: min(9.9vw, 134px);
+      white-space: nowrap;
+    }
   }
 
   .section-heading {
-    font-size: clamp(30px, 4vw, 46px);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    font-size: clamp(32px, 4.6vw, 56px);
+    font-stretch: 112%;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
   }
 
   .item-heading {
-    font-size: 20px;
-    font-weight: 650;
-    letter-spacing: -0.012em;
-    line-height: 1.3;
+    font-size: 21px;
+    font-stretch: 106%;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.25;
   }
 
   .body-text {
@@ -142,9 +177,8 @@ body {
   }
 
   .stack-line {
-    font-family: var(--font-jetbrains), ui-monospace, monospace;
-    font-size: 12px;
-    line-height: 1.7;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--text-3);
   }
 
@@ -249,8 +283,30 @@ body {
   .visual {
     overflow: clip;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--surface);
+  }
+
+  /* Coloured backdrop; screenshots inside run off its bottom edge. */
+  .mat {
+    position: relative;
+    overflow: clip;
+    border-radius: clamp(18px, 2.4vw, 28px);
+  }
+
+  .phone {
+    overflow: clip;
+    border: 6px solid #0A0F18;
+    border-radius: 30px;
+    background: #0A0F18;
+    box-shadow: 0 24px 60px -12px rgba(5, 10, 20, 0.55);
+  }
+
+  .phone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 23px;
   }
 
   /* ─── Segmented control ────────────────────────────────────────── */

@@ -1,158 +1,145 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { DoubleScanVisual, TrajectoryVisual } from "@/components/ui/project-visuals";
+import {
+  CrucibleVisual,
+  EvaluatorVisual,
+  GatePassVisual,
+  MaetVisual,
+} from "@/components/ui/project-visuals";
 
 type Project = {
   name: string;
   subtitle: string;
-  built: string;
-  decision: string;
-  stack: ReadonlyArray<string>;
+  text: ReadonlyArray<string>;
+  stack: string;
   github: string;
   live?: { label: string; href: string };
-  caseStudy?: string;
+  caseStudy: string;
 };
 
 // Every claim below is taken from the project's own README / repository
-// (checked 2026-11-10). Nothing here is a benchmark or user count.
+// (checked 2026-12-28).
 const MAET: Project = {
   name: "MAET",
-  subtitle: "Market analytics and paper trading for NSE and BSE",
-  built:
-    "A stock screener, charting, a strategy lab with walk-forward backtests, and a paper-trading engine with OCO brackets and Indian equity charges.",
-  decision:
-    "Paper fills require a fresh live quote, and backtests fill at the next bar's open to avoid look-ahead. The docs state what is and isn't guaranteed.",
-  stack: ["TypeScript", "React 19", "PostgreSQL", "Drizzle", "BigQuery", "SSE"],
+  subtitle: "Paper trading for Indian stocks",
+  text: [
+    "My main project. Look up an NSE stock, try a trading idea on old prices, then paper trade it with Indian charges taken out. No real money anywhere.",
+    "If the only price it can get is a delayed one, it refuses your order.",
+  ],
+  stack: "TypeScript, React 19, PostgreSQL, Redis",
   github: "https://github.com/tanmay-alpha/MAET",
-  live: { label: "Live app", href: "https://maet-pi.vercel.app" },
+  live: { label: "Open it", href: "https://maet-pi.vercel.app" },
   caseStudy: "/work/maet",
 };
 
 const GATEPASS: Project = {
   name: "GatePass",
-  subtitle: "Event admission with single-use QR passes",
-  built:
-    "An organizer dashboard, per-event roles, gates and rules, camera scanning, an audit log and CSV exports. Built on CompleteTech-LLC/qr-code-toolkit.",
-  decision:
-    "Admission is one database transaction backed by constraints. If the server doesn't answer, the scanner says “not verified” instead of guessing.",
-  stack: ["TypeScript", "Node", "SQLite", "ZXing WASM", "Docker"],
+  subtitle: "QR tickets for events",
+  text: [
+    "Scan a pass and the phone goes green. Scan it again at another gate and it goes orange. My tests race 100 scanners against one pass, and only one gets in.",
+    "Built on top of CompleteTech\u2019s open source QR toolkit.",
+  ],
+  stack: "TypeScript, React, Express, SQLite",
   github: "https://github.com/tanmay-alpha/GatePass",
-  live: { label: "Live demo", href: "https://gatepass-sandy.vercel.app" },
+  live: { label: "Try the demo", href: "https://gatepass-sandy.vercel.app" },
   caseStudy: "/work/gatepass",
 };
 
 const CRUCIBLE: Project = {
   name: "Crucible",
-  subtitle: "An ONNX inference engine from scratch",
-  built:
-    "A C++17 engine with its own protobuf parser and 20 operators, a FastAPI service, a Rust CLI, and a WebAssembly runtime that scores fraud in the browser.",
-  decision:
-    "Unsupported operators fail with an error naming the node. Output is checked against ONNX Runtime, which is still several times faster.",
-  stack: ["C++17", "Rust", "WebAssembly", "FastAPI", "pybind11"],
+  subtitle: "An AI model runner, written from scratch",
+  text: [
+    "I wanted to know what happens between a model file and a prediction, so I wrote an engine that does it in C++, file parser and all.",
+    "It\u2019s still 4 to 7 times slower than ONNX Runtime on one thread.",
+  ],
+  stack: "C++17, Rust, WebAssembly, FastAPI",
   github: "https://github.com/tanmay-alpha/onnx-inference-engine",
-  live: { label: "Browser demo", href: "https://crucible-ivory-three.vercel.app" },
+  live: { label: "Try it in your browser", href: "https://crucible-ivory-three.vercel.app/fraud" },
   caseStudy: "/work/crucible",
 };
 
 const FLIGHT: Project = {
   name: "Flight Agent Evaluator",
-  subtitle: "Reliability and safety tests for tool-using AI agents",
-  built:
-    "A simulated airline back end plus an evaluator that scores the whole trajectory: tools, arguments, order, side effects, and whether the answer matches what happened.",
-  decision:
-    "Everything runs offline, and the same inputs produce byte-identical reports. The evaluator's own accuracy is measured against labelled traces.",
-  stack: ["Python", "Pydantic", "pytest", "uv"],
+  subtitle: "Tests for AI agents that can book flights",
+  text: [
+    "It gives an agent a fake airline to work with, then checks every step it took. Reading only the final message would miss runs like this one.",
+    "It works offline, and the same run always gives the same report.",
+  ],
+  stack: "Python, Pydantic, pytest",
   github: "https://github.com/tanmay-alpha/Flight-Agent-Evaluator",
+  caseStudy: "/work/flight-agent-evaluator",
 };
 
 export function WorkSection() {
   return (
     <section id="work" className="section">
       <div className="shell">
-        <h2 className="section-heading">Four things I&rsquo;d show you first</h2>
+        <h2 className="section-heading">Things I&rsquo;ve made</h2>
         <p className="body-text mt-4">
-          Chosen for engineering substance. Each README says what works and
-          what doesn&apos;t.
+          The first three are live. They run on free servers that go to sleep,
+          so give them a minute to wake up.
         </p>
 
-        <div className="mt-12 grid gap-x-10 gap-y-20 md:mt-16 md:grid-cols-2 md:gap-y-24">
-          <WideProject
-            project={MAET}
-            visual={
-              <Screenshot
-                src="/screenshots/maet-home.webp"
-                alt="MAET landing page with an NSE market watch table and index tiles."
-                sizes="(min-width: 1200px) 680px, (min-width: 1024px) 58vw, 100vw"
-              />
-            }
-          />
-
-          <article className="reveal flex flex-col gap-7">
-            <div className="md:min-h-[340px] lg:aspect-[8/5] lg:min-h-0">
-              <DoubleScanVisual />
+        <div className="mt-10 grid gap-x-8 gap-y-16 md:mt-14 md:grid-cols-2 md:gap-y-24">
+          <article className="reveal md:col-span-2">
+            <MaetVisual />
+            <div className="mt-7 lg:grid lg:grid-cols-[5fr_7fr] lg:gap-16">
+              <ProjectTitle project={MAET} />
+              <ProjectBody project={MAET} />
             </div>
-            <ProjectText project={GATEPASS} />
           </article>
 
-          <article className="reveal flex flex-col gap-7">
-            <div className="md:min-h-[340px] lg:aspect-[8/5] lg:min-h-0">
-              <Screenshot
-                src="/screenshots/crucible-fraud-demo.webp"
-                alt="Crucible fraud demo scoring a drained-account transfer at 99.8% fraud probability, entirely in the browser."
-                sizes="(min-width: 1200px) 560px, (min-width: 768px) 46vw, 100vw"
-              />
+          <article className="reveal min-w-0">
+            <GatePassVisual />
+            <div className="mt-7">
+              <ProjectTitle project={GATEPASS} />
+              <ProjectBody project={GATEPASS} />
             </div>
-            <ProjectText project={CRUCIBLE} />
           </article>
 
-          <WideProject project={FLIGHT} visual={<TrajectoryVisual />} />
+          <article className="reveal min-w-0">
+            <CrucibleVisual />
+            <div className="mt-7">
+              <ProjectTitle project={CRUCIBLE} />
+              <ProjectBody project={CRUCIBLE} />
+            </div>
+          </article>
+
+          <article className="reveal grid items-center gap-7 md:col-span-2 lg:grid-cols-[7fr_5fr] lg:gap-14">
+            <EvaluatorVisual />
+            <div>
+              <ProjectTitle project={FLIGHT} />
+              <ProjectBody project={FLIGHT} />
+            </div>
+          </article>
         </div>
       </div>
     </section>
   );
 }
 
-function WideProject({ project, visual }: { project: Project; visual: ReactNode }) {
+function ProjectTitle({ project }: { project: Project }) {
   return (
-    <article className="reveal grid items-center gap-7 md:col-span-2 lg:grid-cols-[7fr_5fr] lg:gap-14">
-      {visual}
-      <ProjectText project={project} />
-    </article>
-  );
-}
-
-function Screenshot({ src, alt, sizes }: { src: string; alt: string; sizes: string }) {
-  return (
-    <div className="visual h-full">
-      <Image
-        src={src}
-        alt={alt}
-        width={1200}
-        height={750}
-        sizes={sizes}
-        className="h-full w-full object-cover object-top"
-      />
+    <div>
+      <h3 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] [font-stretch:112%] sm:text-[36px]">
+        {project.name}
+      </h3>
+      <p className="mt-1.5 text-[17px] font-medium text-text-1">
+        {project.subtitle}
+      </p>
     </div>
   );
 }
 
-function ProjectText({ project }: { project: Project }) {
+function ProjectBody({ project }: { project: Project }) {
   return (
-    <div>
-      <h3 className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em]">
-        {project.name}
-      </h3>
-      <p className="mt-1.5 text-[16px] text-text-1">{project.subtitle}</p>
-      <p className="body-text mt-4">{project.built}</p>
-      <p className="body-text mt-3">{project.decision}</p>
-      <p className="stack-line mt-4">{project.stack.join(", ")}</p>
+    <div className="mt-4 lg:first:mt-0">
+      {project.text.map((paragraph) => (
+        <p key={paragraph} className="body-text mb-3">
+          {paragraph}
+        </p>
+      ))}
+      <p className="stack-line">{project.stack}</p>
       <div className="mt-2 flex flex-wrap gap-x-6">
-        {project.caseStudy && (
-          <Link href={project.caseStudy} className="text-link">
-            Case study<span className="sr-only"> for {project.name}</span>
-          </Link>
-        )}
         {project.live && (
           <a
             href={project.live.href}
@@ -161,16 +148,19 @@ function ProjectText({ project }: { project: Project }) {
             className="text-link"
           >
             {project.live.label}
-            <span className="sr-only"> of {project.name}</span>
+            <span className="sr-only"> ({project.name})</span>
           </a>
         )}
+        <Link href={project.caseStudy} className="text-link">
+          How it works<span className="sr-only"> ({project.name})</span>
+        </Link>
         <a
           href={project.github}
           target="_blank"
           rel="noopener noreferrer"
           className="text-link"
         >
-          Source<span className="sr-only"> of {project.name}</span>
+          Code<span className="sr-only"> ({project.name})</span>
         </a>
       </div>
     </div>

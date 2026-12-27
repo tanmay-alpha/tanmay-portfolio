@@ -72,4 +72,11 @@ Status: [ ] open · [~] in progress · [x] done
 - [x] Homepage: project screenshots and diagrams, look-ahead bias demo, About/Education/Now merged, one container width.
 - [x] Framer Motion removed; reveals are CSS only and content no longer depends on JS to be visible.
 - [ ] BLOCKED (owner): Vercel still has no env vars, so the contact form opens the visitor's email app instead of sending.
-- [ ] Owner: a GatePass scanner or dashboard screenshot would beat the sign-in page in its case study.
+- [x] GatePass scanner and dashboard screenshots replace the sign-in page (round 6).
+
+## Round 6 (2026-12-28 colour, type and copy)
+- [x] Navy and pale blue palette from the portrait, Mona Sans, coloured backdrops behind real product screenshots.
+- [x] Copy rewritten in plain first person, using lines from Tanmay's own LinkedIn posts.
+- [x] Added BlackBox HFT, GridStorm, PassagePort, StackTriage and a Flight Agent Evaluator case study; stale project facts corrected.
+- [ ] Owner: resume says the TradeVed internship was remote, LinkedIn says onsite in Noida. The site now states neither.
+- [ ] MAET screener screenshot is from November and shows "Sign-in coming soon".

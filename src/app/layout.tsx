@@ -1,25 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import { THEME_INIT_SCRIPT } from "./theme-initializer";
 import "./globals.css";
 import { TopNav } from "@/components/ui/top-nav";
 import { SITE_URL } from "@/lib/site";
 
-const interTight = Inter_Tight({
+// One variable family: the width axis gives headings their wide cut.
+const mona = Mona_Sans({
   subsets: ["latin"],
-  variable: "--font-inter-tight",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
+  axes: ["wdth"],
+  variable: "--font-mona",
   display: "swap",
 });
 
 const DESCRIPTION =
-  "Tanmay Mangal - software engineer (B.Tech CSE, VIT Bhopal, 2028) building financial systems, full-stack products and applied ML. Available for selected freelance projects.";
+  "Tanmay Mangal is a computer science student at VIT Bhopal who builds trading tools, web apps and AI systems. Open to freelance work and internships.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -69,8 +65,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#07080E" },
-    { media: "(prefers-color-scheme: light)", color: "#F7F6F1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1622" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F7FB" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -88,7 +84,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${jetbrains.variable}`}
+      className={mona.variable}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-bg text-text-1 antialiased overflow-x-hidden">

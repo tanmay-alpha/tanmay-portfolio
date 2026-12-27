@@ -1,9 +1,22 @@
 import { ImageResponse } from "next/og";
+import { SITE_URL } from "@/lib/site";
 
 export const runtime = "edge";
-export const alt = "Tanmay Mangal — Software engineer";
+export const alt = "Tanmay Mangal, CS student at VIT Bhopal";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+const PADDING = 72;
+const NAME_WIDTH = 666;
+const NAME_HEIGHT = 280;
+const BLOCK_COLORS = ["#2F5FE0", "#12392B", "#E2632A"];
+
+/**
+ * "Tanmay / Mangal" outlined from Mona Sans (weight 800, width 125). next/og
+ * only ships a regular weight, and outlines avoid loading a font at runtime.
+ */
+const NAME_PATH =
+  "M37.9 118V24.6H70.1V118ZM0.9 27V1.4H107.9V27ZM141.1 119.6Q131.7 119.6 123.9 116.5Q116.1 113.4 110.6 107.5Q105 101.6 102 93.4Q98.9 85.1 98.9 74.9Q98.9 61.2 104.2 51.1Q109.5 41.1 119 35.7Q128.6 30.3 141.1 30.3Q149.2 30.3 155.2 32Q161.2 33.7 165.5 36.8Q169.7 39.9 172.2 44H173.3L174.2 31.6H203.8V118H172.7V105.6H171.5Q167.5 112.1 159.3 115.8Q151.1 119.6 141.1 119.6ZM150.9 96.2Q157.7 96.2 162.5 93.6Q167.4 90.9 170 86.4Q172.5 81.9 172.5 76.3V73.3Q172.5 67.6 170 63.2Q167.4 58.8 162.5 56.2Q157.7 53.7 150.9 53.7Q144.8 53.7 140.2 56.1Q135.6 58.5 132.9 63.3Q130.2 68 130.2 74.9Q130.2 81.7 132.8 86.5Q135.4 91.3 140 93.7Q144.7 96.2 150.9 96.2ZM218.6 118V31.6H248.7L249.8 45.4H251.2Q255.3 38.1 263.8 34.1Q272.3 30 281.6 30Q290 30 296.9 32.1Q303.7 34.2 308.7 38.9Q313.6 43.6 316.3 51.3Q319 59.1 319 70.5V118H287.9V76Q287.9 69 286.3 64Q284.8 58.9 281 56.2Q277.2 53.4 270.6 53.4Q264.2 53.4 259.5 56.2Q254.9 59 252.3 63.9Q249.8 68.7 249.8 75V118ZM331.9 118V31.6H361.7L363.1 45.3H364.5Q368.7 37.8 376.3 33.9Q384 30 394.1 30Q404.9 30 412.8 34.5Q420.8 39 424.5 48.2H426.1Q431.2 38.4 439.7 34.2Q448.1 30 459 30Q470.2 30 478.2 34.4Q486.2 38.7 490.5 47.6Q494.7 56.5 494.7 70.5V118H463.6V74.5Q463.6 68.2 462.2 63.5Q460.9 58.8 457.4 56.1Q454 53.4 447.7 53.4Q441.8 53.4 437.5 56Q433.3 58.5 431.1 63Q428.8 67.5 428.8 73.4V118H397.8V74.5Q397.8 68.2 396.4 63.5Q395.1 58.7 391.6 56.1Q388.1 53.4 381.8 53.4Q375.8 53.4 371.6 56Q367.5 58.6 365.3 63.1Q363.1 67.6 363.1 73.4V118ZM546.6 119.6Q537.1 119.6 529.4 116.5Q521.6 113.4 516 107.5Q510.4 101.6 507.4 93.4Q504.4 85.1 504.4 74.9Q504.4 61.2 509.6 51.1Q514.9 41.1 524.5 35.7Q534 30.3 546.5 30.3Q554.6 30.3 560.6 32Q566.7 33.7 570.9 36.8Q575.2 39.9 577.6 44H578.8L579.7 31.6H609.3V118H578.1V105.6H577Q572.9 112.1 564.7 115.8Q556.5 119.6 546.6 119.6ZM556.4 96.2Q563.1 96.2 568 93.6Q572.9 90.9 575.4 86.4Q578 81.9 578 76.3V73.3Q578 67.6 575.4 63.2Q572.9 58.8 568 56.2Q563.1 53.7 556.4 53.7Q550.3 53.7 545.6 56.1Q541 58.5 538.3 63.3Q535.7 68 535.7 74.9Q535.7 81.7 538.3 86.5Q540.8 91.3 545.5 93.7Q550.1 96.2 556.4 96.2ZM625.4 144.7V120.4H637.2Q642.3 120.4 645.5 119.5Q648.8 118.7 650.7 117Q652.7 115.3 653.9 112.9L655.8 109.1V112.5L615.5 31.6H648.9L663.5 67.7L669.5 83.7H670.9L676.6 67.7L690.5 31.6H722.8L680.7 121.7Q676.7 130.3 671.2 135.3Q665.6 140.3 658.2 142.5Q650.8 144.7 640.8 144.7ZM8.1 274V157.4H56.5L74.6 219.4L80.3 239.3H81.6L87.3 219.4L105 157.4H153.4V274H123.4V232.2L124.2 186.3H122.6L113.3 218.5L95.2 274H66.5L48.5 218.7L39.1 186.3H37.5L38.3 232.5V274ZM206.1 275.6Q196.6 275.6 188.9 272.5Q181.1 269.4 175.5 263.5Q169.9 257.6 166.9 249.4Q163.9 241.1 163.9 230.9Q163.9 217.2 169.2 207.1Q174.4 197.1 184 191.7Q193.5 186.3 206 186.3Q214.1 186.3 220.2 188Q226.2 189.7 230.4 192.8Q234.7 195.9 237.2 200H238.3L239.2 187.6H268.8V274H237.6V261.6H236.5Q232.5 268.1 224.3 271.8Q216.1 275.6 206.1 275.6ZM215.9 252.2Q222.6 252.2 227.5 249.6Q232.4 246.9 234.9 242.4Q237.5 237.9 237.5 232.3V229.3Q237.5 223.6 234.9 219.2Q232.4 214.8 227.5 212.2Q222.6 209.7 215.9 209.7Q209.8 209.7 205.2 212.1Q200.5 214.5 197.9 219.3Q195.2 224 195.2 230.9Q195.2 237.7 197.8 242.5Q200.3 247.3 205 249.7Q209.6 252.2 215.9 252.2ZM283.6 274V187.6H313.6L314.7 201.4H316.2Q320.2 194.1 328.8 190.1Q337.3 186 346.6 186Q355 186 361.8 188.1Q368.7 190.2 373.6 194.9Q378.6 199.6 381.3 207.3Q384 215.1 384 226.5V274H352.8V232Q352.8 225 351.3 220Q349.8 214.9 346 212.2Q342.2 209.4 335.5 209.4Q329.1 209.4 324.5 212.2Q319.8 215 317.3 219.9Q314.7 224.7 314.7 231V274ZM442.3 302.3Q427.7 302.3 417.7 298.9Q407.7 295.4 402.4 289.1Q397 282.7 396.2 274.3H425.8Q426.5 276.8 428.6 278.6Q430.6 280.4 434.2 281.2Q437.9 282.1 442.7 282.1Q448.9 282.1 453.5 280.6Q458 279.2 460.6 275.8Q463.1 272.4 463.1 267.1V254.6H461.9Q458.1 261.4 450 264.8Q441.9 268.3 432.7 268.3Q423.8 268.3 416.5 265.3Q409.3 262.4 404.1 257Q398.9 251.6 396.1 244Q393.3 236.4 393.3 227.2Q393.3 214.8 398.3 205.5Q403.3 196.2 412.3 191.1Q421.2 186 433.1 186Q442.9 186 450.7 189.5Q458.5 193.1 462.2 199.3H463.5L464.9 187.6H494.1V263Q494.1 275.5 488.5 284.3Q482.9 293.2 471.3 297.7Q459.8 302.3 442.3 302.3ZM443.9 245.7Q449.9 245.7 454.1 243.5Q458.4 241.4 460.8 237.5Q463.1 233.5 463.1 228.5V225.6Q463.1 220.4 460.8 216.5Q458.4 212.6 454.2 210.4Q449.9 208.2 444.1 208.2Q438.2 208.2 433.8 210.5Q429.4 212.8 427 217Q424.6 221.2 424.6 227.1Q424.6 232.9 427 237.1Q429.4 241.3 433.8 243.5Q438.1 245.7 443.9 245.7ZM546.1 275.6Q536.6 275.6 528.9 272.5Q521.1 269.4 515.5 263.5Q509.9 257.6 506.9 249.4Q503.9 241.1 503.9 230.9Q503.9 217.2 509.2 207.1Q514.4 197.1 524 191.7Q533.5 186.3 546 186.3Q554.1 186.3 560.2 188Q566.2 189.7 570.4 192.8Q574.7 195.9 577.2 200H578.3L579.2 187.6H608.8V274H577.6V261.6H576.5Q572.5 268.1 564.3 271.8Q556.1 275.6 546.1 275.6ZM555.9 252.2Q562.6 252.2 567.5 249.6Q572.4 246.9 574.9 242.4Q577.5 237.9 577.5 232.3V229.3Q577.5 223.6 574.9 219.2Q572.4 214.8 567.5 212.2Q562.6 209.7 555.9 209.7Q549.8 209.7 545.2 212.1Q540.5 214.5 537.9 219.3Q535.2 224 535.2 230.9Q535.2 237.7 537.8 242.5Q540.3 247.3 545 249.7Q549.6 252.2 555.9 252.2ZM623.6 274V157.4H654.7V274Z";
 
 export default function OpenGraph() {
   return new ImageResponse(
@@ -12,126 +25,48 @@ export default function OpenGraph() {
         style={{
           width: "100%",
           height: "100%",
-          background: "#0A0A0A",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "80px",
-          fontFamily: "system-ui, sans-serif",
+          padding: PADDING,
+          background: "#0F1622",
+          overflow: "hidden",
         }}
       >
-        {/* Top row */}
+        <div style={{ display: "flex" }}>
+          <svg width={NAME_WIDTH} height={NAME_HEIGHT} viewBox="0 0 724 304">
+            <path d={NAME_PATH} fill="#F1F4F9" />
+          </svg>
+        </div>
+
+        {/* The last block runs off the right edge on purpose. */}
         <div
           style={{
+            position: "absolute",
+            top: PADDING,
+            left: 800,
             display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            width: "100%",
+            gap: 20,
           }}
         >
-          <span
-            style={{
-              color: "#71717A",
-              fontSize: 24,
-              letterSpacing: 4,
-              textTransform: "uppercase",
-              fontFamily: "monospace",
-            }}
-          >
-            tanmaymangal.portfolio / 2026
-          </span>
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-            }}
-          >
-            <span
+          {BLOCK_COLORS.map((color) => (
+            <div
+              key={color}
               style={{
-                width: 14,
-                height: 14,
-                borderRadius: 9999,
-                background: "#D97757",
-                display: "block",
+                width: 140,
+                height: NAME_HEIGHT,
+                flexShrink: 0,
+                borderRadius: 24,
+                background: color,
               }}
             />
-            <span
-              style={{
-                color: "#A1A1AA",
-                fontSize: 24,
-                letterSpacing: 4,
-                textTransform: "uppercase",
-                fontFamily: "monospace",
-              }}
-            >
-              Open to projects
-            </span>
-          </span>
+          ))}
         </div>
 
-        {/* Center: name */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 24,
-            marginTop: 40,
-          }}
-        >
-          <span
-            style={{
-              color: "#A1A1AA",
-              fontSize: 26,
-              letterSpacing: 6,
-              textTransform: "uppercase",
-              fontFamily: "monospace",
-            }}
-          >
-            Financial systems · Full-stack · Applied ML
-          </span>
-          <span
-            style={{
-              color: "#FAFAF7",
-              fontSize: 144,
-              fontStyle: "italic",
-              lineHeight: 0.95,
-              letterSpacing: -3,
-              fontFamily: "Georgia, serif",
-              fontWeight: 300,
-            }}
-          >
-            Tanmay Mangal
-          </span>
-          <span
-            style={{
-              color: "#A1A1AA",
-              fontSize: 36,
-              fontStyle: "italic",
-              fontFamily: "Georgia, serif",
-              marginTop: 8,
-            }}
-          >
-            <span style={{ color: "#D97757", marginRight: 12 }}>—</span>
-            Software engineer, VIT Bhopal. Available for selected freelance projects.
-          </span>
+        <div style={{ fontSize: 30, whiteSpace: "nowrap", color: "#B7C1D1" }}>
+          CS student at VIT Bhopal. I build trading tools, web apps and AI systems.
         </div>
-
-        {/* Bottom row */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            color: "#71717A",
-            fontSize: 22,
-            fontFamily: "monospace",
-            letterSpacing: 2,
-            textTransform: "uppercase",
-          }}
-        >
-          <span>mangaltanmay7@gmail.com</span>
-          <span>github.com/tanmay-alpha</span>
-        </div>
+        <div style={{ fontSize: 26, color: "#B7C1D1" }}>{new URL(SITE_URL).host}</div>
       </div>
     ),
     size,

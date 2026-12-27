@@ -22,14 +22,14 @@ const EXIT_PRICE = 109.8;
 
 const MODES = {
   peek: {
-    label: "With look-ahead",
+    label: "Cheating",
     fillBar: SIGNAL_BAR,
-    note: "Buys at the open of the same bar whose close gave the signal. That price was gone before the signal existed.",
+    note: "It buys at the start of the day because of how the day ended. You can't do that.",
   },
   honest: {
-    label: "How MAET fills",
+    label: "How MAET does it",
     fillBar: SIGNAL_BAR + 1,
-    note: "The signal is only known once its bar closes, so the fill waits for the next bar's open.",
+    note: "It waits for the day to end, then buys at the next open. Less profit, but you could have made it.",
   },
 } as const;
 
@@ -118,8 +118,8 @@ export function LookAheadDemo() {
             transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         >
-          <line x1={-STEP / 2} x2={STEP / 2} y1={0} y2={0} stroke="var(--accent)" strokeWidth={3} />
-          <circle r={6} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />
+          <line x1={-STEP / 2} x2={STEP / 2} y1={0} y2={0} stroke="var(--marker)" strokeWidth={3} />
+          <circle r={6} fill="var(--marker)" stroke="var(--surface)" strokeWidth={2} />
         </g>
         <text
           x={x(SIGNAL_BAR)}
@@ -128,13 +128,13 @@ export function LookAheadDemo() {
           textAnchor="middle"
           fill="var(--text-2)"
         >
-          Signal bar
+          Signal day
         </text>
       </svg>
 
       <figcaption className="mt-5 grid gap-x-6 gap-y-2 border-t border-border pt-5 sm:grid-cols-[auto_1fr]">
         <p aria-live="polite" className="text-[14px] text-text-2">
-          <span className="block text-[34px] font-bold leading-none tracking-[-0.02em] tabular-nums text-text-1">
+          <span className="block text-[44px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-text-1">
             +{gain.toFixed(1)}%
           </span>
           <span className="mt-1.5 block">
@@ -142,7 +142,7 @@ export function LookAheadDemo() {
           </span>
         </p>
         <p className="text-[14px] leading-[1.6] text-text-2 sm:min-h-[68px]">
-          {note} <span className="text-text-3">Illustrative prices.</span>
+          {note} <span className="text-text-3">These prices are made up.</span>
         </p>
       </figcaption>
     </figure>

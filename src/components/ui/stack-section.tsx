@@ -1,65 +1,43 @@
-const LEVELS = ["Primary", "Working", "Familiar"] as const;
-
-type Row = { area: string; levels: readonly [string, string, string] };
-
-const ROWS: ReadonlyArray<Row> = [
-  { area: "Languages", levels: ["Python, TypeScript", "JavaScript", "C++, SQL"] },
-  { area: "AI and ML", levels: ["PyTorch, LangChain, MCP", "Groq, OpenCV", "OCR"] },
-  { area: "Frameworks", levels: ["Next.js, FastAPI", "React", "Flask, Tailwind"] },
-  { area: "Backend", levels: ["PostgreSQL", "MongoDB, Prisma", "Node.js, Express"] },
-  { area: "Data", levels: ["", "", "NumPy, pandas, SQLite"] },
-  { area: "Tools", levels: ["", "Docker", "Git, GitHub, Vercel, Postman"] },
-];
+const GROUPS = [
+  {
+    label: "Most days",
+    names: "Python, TypeScript, Next.js, FastAPI, PostgreSQL, PyTorch, LangChain, MCP",
+    groupClass: "md:col-span-2",
+    namesClass:
+      "text-[clamp(28px,5vw,56px)] font-semibold leading-[1.15] tracking-[-0.02em] text-text-1",
+  },
+  {
+    label: "Often",
+    names: "React, JavaScript, MongoDB, Prisma, Docker, OpenCV, Groq",
+    groupClass: "",
+    namesClass:
+      "text-[clamp(19px,2vw,24px)] font-medium leading-[1.4] text-text-1",
+  },
+  {
+    label: "When I need to",
+    names:
+      "C++, SQL, Rust, Java, Node.js, Express, Flask, Tailwind, NumPy, pandas, SQLite",
+    groupClass: "",
+    namesClass: "text-[17px] leading-[1.6] text-text-2",
+  },
+] as const;
 
 export function StackSection() {
   return (
     <section id="stack" className="section">
       <div className="shell">
-        <h2 className="section-heading">What I work with</h2>
+        <h2 className="section-heading">What I use</h2>
 
-        <table className="mt-10 block w-full text-left text-[16px] md:table md:table-fixed">
-          <thead className="sr-only text-[14px] text-text-3 md:not-sr-only md:table-header-group">
-            <tr>
-              <th scope="col" className="pb-3 font-medium">Area</th>
-              {LEVELS.map((level) => (
-                <th key={level} scope="col" className="pb-3 font-medium">
-                  {level}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="block md:table-row-group">
-            {ROWS.map((row) => (
-              <tr
-                key={row.area}
-                className="block border-t border-border py-4 md:table-row md:py-0"
-              >
-                <th
-                  scope="row"
-                  className="block pb-1 font-semibold text-text-1 md:table-cell md:py-4 md:pr-6"
-                >
-                  {row.area}
-                </th>
-                {LEVELS.map((level, i) => {
-                  const names = row.levels[i];
-                  return (
-                    <td
-                      key={level}
-                      className={`${names ? "grid" : "hidden"} grid-cols-[90px_1fr] md:table-cell md:py-4 md:pr-6 ${
-                        i === 0 ? "text-text-1" : "text-text-2"
-                      }`}
-                    >
-                      <span aria-hidden className="text-text-3 md:hidden">
-                        {level}
-                      </span>
-                      {names}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-8 md:grid-cols-2 lg:mt-12 lg:gap-y-12">
+          {GROUPS.map((group) => (
+            <div key={group.label} className={group.groupClass}>
+              <h3 className="text-[15px] font-medium text-text-3">
+                {group.label}
+              </h3>
+              <p className={`mt-2 ${group.namesClass}`}>{group.names}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

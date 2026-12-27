@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 
+type LatestPush = { repo: string; timestamp: string };
+
 type CommitsResponse = {
-  commits: Array<{ timestamp: string }>;
+  commits: LatestPush[];
   fallback?: boolean;
-  reason?: string;
 };
 
 function formatRelative(ms: number): string {
@@ -26,46 +27,51 @@ function formatRelative(ms: number): string {
 }
 
 export function LastUpdated() {
-  const [label, setLabel] = useState<string | null>(null);
+  const [push, setPush] = useState<(LatestPush & { label: string }) | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    let interval: ReturnType<typeof setInterval> | null = null;
-
-    const tick = (timestamp: string) => {
-      const then = new Date(timestamp).getTime();
-      const update = () => {
-        if (cancelled) return;
-        const diff = Date.now() - then;
-        setLabel(formatRelative(diff));
-      };
-      update();
-      if (interval) clearInterval(interval);
-      interval = setInterval(update, 60_000);
-    };
+    let interval: ReturnType<typeof setInterval> | undefined;
 
     fetch("/api/commits")
       .then((r) => (r.ok ? r.json() : null))
       .then((data: CommitsResponse | null) => {
-        if (cancelled) return;
-        if (data && !data.fallback && data.commits && data.commits.length > 0) {
-          const first = data.commits[0];
-          if (first) tick(first.timestamp);
-        } else {
-          setLabel(null);
-        }
+        const latest = data?.fallback ? undefined : data?.commits[0];
+        if (cancelled || !latest) return;
+        const { repo, timestamp } = latest;
+        const then = new Date(timestamp).getTime();
+        const update = () =>
+          setPush({ repo, timestamp, label: formatRelative(Date.now() - then) });
+        update();
+        interval = setInterval(update, 60_000);
       })
       .catch(() => {
-        if (!cancelled) setLabel(null);
+        // Decorative line: stay empty when the feed is unreachable.
       });
 
     return () => {
       cancelled = true;
-      if (interval) clearInterval(interval);
+      clearInterval(interval);
     };
   }, []);
 
-  if (!label) return null;
-
-  return <span>. Last commit {label}.</span>;
+  // The row keeps its height while empty so nothing shifts when it loads.
+  return (
+    <p className="flex h-11 min-w-0 items-center whitespace-nowrap text-[14px] text-text-3">
+      {push && (
+        <>
+          <span className="shrink-0">Last pushed to&nbsp;</span>
+          <a
+            href={`https://github.com/${push.repo}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-w-0 truncate leading-[44px] text-text-1 underline decoration-border-strong underline-offset-[5px] transition-colors hover:text-accent hover:decoration-current"
+          >
+            {push.repo.split("/").pop()}
+          </a>
+          <span className="shrink-0">, {push.label}</span>
+        </>
+      )}
+    </p>
+  );
 }
