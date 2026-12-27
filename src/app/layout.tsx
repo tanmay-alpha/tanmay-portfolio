@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { THEME_INIT_SCRIPT } from "./theme-initializer";
 import "./globals.css";
 import { TopNav } from "@/components/ui/top-nav";
@@ -16,17 +16,6 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
   display: "swap",
-});
-
-// Italic serif accents (footer wordmark, education card). Not above the
-// fold, so it is not preloaded and cannot compete with the hero LCP.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  style: ["italic"],
-  weight: ["400"],
-  variable: "--font-fraunces",
-  display: "swap",
-  preload: false,
 });
 
 const DESCRIPTION =
@@ -99,7 +88,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${jetbrains.variable} ${fraunces.variable}`}
+      className={`${interTight.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-bg text-text-1 antialiased overflow-x-hidden">

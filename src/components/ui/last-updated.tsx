@@ -27,7 +27,6 @@ function formatRelative(ms: number): string {
 
 export function LastUpdated() {
   const [label, setLabel] = useState<string | null>(null);
-  const [live, setLive] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,7 +49,6 @@ export function LastUpdated() {
       .then((data: CommitsResponse | null) => {
         if (cancelled) return;
         if (data && !data.fallback && data.commits && data.commits.length > 0) {
-          setLive(true);
           const first = data.commits[0];
           if (first) tick(first.timestamp);
         } else {
@@ -69,12 +67,5 @@ export function LastUpdated() {
 
   if (!label) return null;
 
-  return (
-    <span className="ml-1">
-      {" "}· last commit {label}
-      {live && (
-        <span style={{ color: "var(--rust)" }}> (live)</span>
-      )}
-    </span>
-  );
+  return <span>. Last commit {label}.</span>;
 }

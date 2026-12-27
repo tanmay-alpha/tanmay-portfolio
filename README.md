@@ -4,19 +4,19 @@ Personal portfolio of Tanmay Mangal — software engineer (B.Tech CSE, VIT Bhopa
 
 Live: <https://tanmay-portfolio-coral.vercel.app>
 
-Stack: **Next.js 15.5** (App Router) · **React 18** · **TypeScript** (strict) · **Tailwind CSS 3** · **Framer Motion** · **lucide-react** · **Zod** · **Resend**
+Stack: **Next.js 15.5** (App Router) · **React 18** · **TypeScript** (strict) · **Tailwind CSS 3** · **lucide-react** · **Zod** · **Resend**
 Deploy: Vercel (auto-deploy from `main`) · Node.js **>=20.9** (CI uses 24)
 
 ## Features
 
-- **Home page** — hero, selected work (MAET, GatePass, Crucible, Flight Agent Evaluator), more projects, services, experience, markets, about, education, stack, now, contact.
+- **Home page** — hero, selected work (MAET, GatePass, Crucible, Flight Agent Evaluator), more projects, an interactive look-ahead bias demo, experience, services, about, stack, contact.
 - **Case studies** — statically generated at `/work/maet`, `/work/gatepass` and `/work/crucible` from `src/components/case-study/data.ts`; each lists its sources.
 - **Contact form** — client-side field validation, server-side Zod validation, honeypot, per-IP rate limit, same-origin check, optional Cloudflare Turnstile, delivery through Resend. Without email configuration it falls back to a `mailto:` link.
 - **Dark / light theme** — dark by default, follows the OS preference until toggled, stored in `localStorage` (`tanmay-portfolio-theme`) and applied by a blocking inline script before hydration, so there is no flash of the wrong theme.
 - **"Last commit" footer label** — `/api/commits` reads the GitHub public events feed (falls back to the latest commit of recently pushed repos) and hides itself when GitHub is unavailable or rate-limited.
 - **SEO** — metadata, generated Open Graph image (`/opengraph-image`), `robots.txt`, `sitemap.xml`, canonical URLs, custom 404 and error pages.
 - **Security** — strict headers and CSP, CSP violation reports at `/api/csp-report`, bounded request bodies, sanitized logs. See [SECURITY.md](./SECURITY.md).
-- **Accessibility** — skip link, keyboard-trapped mobile menu with scroll lock, visible focus, `prefers-reduced-motion` respected by CSS and Framer Motion reveals, labelled form errors (`aria-invalid` / `aria-describedby`).
+- **Accessibility** — skip link, keyboard-trapped mobile menu with scroll lock, visible focus, CSS-only reveals that respect `prefers-reduced-motion`, labelled form errors (`aria-invalid` / `aria-describedby`).
 
 ## Run locally
 
@@ -93,7 +93,8 @@ public/                          # portrait, resume PDFs, case-study screenshots
 
 - Featured projects: `src/components/ui/work-section.tsx`; other projects: `more-work-section.tsx`.
 - Case studies: add an entry to `CASE_STUDIES` in `src/components/case-study/data.ts` (screenshots go in `public/screenshots/`, 1200×750 WebP). Pages, sitemap entries and metadata are generated from it.
-- Experience, services, stack and now: the matching `*-section.tsx` file.
+- Project diagrams: `project-visuals.tsx`; look-ahead demo: `look-ahead-demo.tsx`.
+- Experience, services, stack and about (education, activities, now): the matching `*-section.tsx` file.
 - Resume: replace `public/resume.pdf` (`public/Tanmay_CV.pdf` is a byte-identical copy kept for old links).
 
 Content rule: every claim on the site comes from the project's own README/docs or the resume. No unverified metrics.
@@ -102,4 +103,4 @@ Content rule: every claim on the site comes from the project's own README/docs o
 
 - Rate limits are in-memory per serverless instance (best effort, reset on cold start).
 - The contact form has not been verified end to end in production until `RESEND_API_KEY` and `CONTACT_TO_EMAIL` are set on Vercel.
-- `script-src` and `style-src` allow `'unsafe-inline'` because Next.js App Router streaming and Framer Motion require it (rationale in `next.config.js` and SECURITY.md).
+- `script-src` and `style-src` allow `'unsafe-inline'` because Next.js App Router streaming and inline `style` attributes require it (rationale in `next.config.js` and SECURITY.md).

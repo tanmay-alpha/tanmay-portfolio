@@ -1,107 +1,76 @@
 import Image from "next/image";
-import { Github, Linkedin, FileText } from "lucide-react";
 
-const SOCIAL_LINKS = [
-  { label: "GitHub", href: "https://github.com/tanmay-alpha", icon: Github },
-  { label: "LinkedIn", href: "https://linkedin.com/in/tanmaymangal", icon: Linkedin },
-  { label: "Resume", href: "/resume.pdf", icon: FileText },
+const LINKS = [
+  { label: "GitHub", href: "https://github.com/tanmay-alpha" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/tanmaymangal" },
+  { label: "Resume", href: "/resume.pdf" },
 ] as const;
 
 export function Hero() {
   return (
-    <section
-      id="top"
-      className="relative w-full overflow-hidden"
-      style={{ minHeight: "calc(100svh - 72px)", paddingTop: "72px" }}
-    >
-      <div className="hero-background" aria-hidden />
+    <section id="top" className="pb-16 pt-24 md:pb-24 md:pt-32">
+      <div className="shell grid items-center gap-12 md:grid-cols-[1fr_300px] lg:grid-cols-[1fr_400px] lg:gap-20">
+        <div>
+          <h1 className="hero-name">
+            Tanmay <br />
+            Mangal
+          </h1>
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 py-16 md:grid-cols-12 md:gap-12 md:py-24 lg:grid-cols-[1fr_400px] lg:gap-16 lg:py-28">
-          <div className="md:col-span-7 lg:col-span-1">
-            <p className="hero-eyebrow">
-              Engineering · Markets · Curious
-            </p>
+          <p className="mt-8 max-w-[30ch] text-[clamp(20px,2.3vw,27px)] leading-[1.4] text-text-1">
+            I build financial research tools, full-stack products and applied
+            ML systems.
+          </p>
 
-            <h1 className="hero-name mt-6 text-balance">
-              Tanmay Mangal
-            </h1>
+          <p className="body-text mt-4 max-w-[52ch]">
+            B.Tech CSE student at VIT Bhopal, graduating 2028. I like projects
+            where correctness matters.
+          </p>
 
-            <p
-              className="hero-quote mt-8 max-w-xl text-pretty"
-            >
-              I build useful software — financial research tools, full-stack
-              products and applied ML systems.
-            </p>
-
-            <p
-              className="mt-5 max-w-xl text-[15px] leading-[1.75] text-text-2 text-pretty"
-            >
-              B.Tech CSE student at VIT Bhopal (2028). I like projects where
-              correctness matters: market data, backtests, event access,
-              model inference, agent evaluation.
-            </p>
-
-            <div
-              className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3"
-            >
-              <a href="#work" className="btn-primary">
-                View my work
-              </a>
-              <a href="#contact" className="btn-secondary">
-                Discuss a project
-              </a>
-              <div className="flex gap-2">
-                {SOCIAL_LINKS.map((link) => {
-                  const Icon = link.icon;
-                  const external = link.href.startsWith("http");
-                  return (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      target={external ? "_blank" : undefined}
-                      rel={external ? "noopener noreferrer" : undefined}
-                      aria-label={link.label}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-border text-text-2 transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                    >
-                      <Icon className="h-[18px] w-[18px]" />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-
-            <p
-              className="mt-8 flex items-start gap-2 text-[14px] text-text-2"
-            >
-              <span
-                className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-[#4ADE80]"
-                aria-hidden
-              />
-              <span>
-                Available for selected freelance projects, and open to
-                internships and AI/ML or full-stack roles.
-              </span>
-            </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#work" className="btn-primary">
+              View my work
+            </a>
+            <a href="#contact" className="btn-secondary">
+              Discuss a project
+            </a>
           </div>
 
-          <div
-            className="hero-portrait md:col-span-5 md:col-start-9 lg:col-span-1 lg:col-start-auto flex justify-center md:justify-end"
-          >
-            <div className="relative aspect-square w-[240px] overflow-hidden rounded-full border border-border-strong bg-surface md:w-[340px] lg:w-[400px]">
-              <Image
-                src="/tanmay.jpg"
-                alt="Tanmay Mangal — portrait"
-                width={880}
-                height={880}
-                priority
-                sizes="(min-width: 1024px) 400px, (min-width: 768px) 340px, 240px"
-                quality={80}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </div>
+          <ul className="mt-5 flex flex-wrap gap-x-6">
+            {LINKS.map((link) => {
+              const external = link.href.startsWith("http");
+              return (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    className="text-link"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
+
+        <figure className="max-w-[400px]">
+          <Image
+            src="/tanmay.jpg"
+            alt="Portrait of Tanmay Mangal"
+            width={880}
+            height={880}
+            priority
+            sizes="(min-width: 1024px) 500px, (min-width: 768px) 375px, 500px"
+            quality={80}
+            className="aspect-[4/5] w-full rounded-xl object-cover"
+          />
+          <figcaption className="mt-4 text-[14px] leading-[1.6] text-text-2">
+            <span className="font-semibold text-success">Available</span> for
+            selected freelance projects, internships and AI/ML or full-stack
+            roles.
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

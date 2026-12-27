@@ -73,10 +73,9 @@ const SECURITY_HEADERS = [
       // the DOM is React-escaped. Logged as a follow-up for if/when
       // we add a CMS or user input that lands in the DOM as HTML.
       //
-      // style-src 'unsafe-inline' — REQUIRED for Tailwind utility
-      // classes that emit dynamic inline `style=` attributes (Framer
-      // Motion's transform/translateY props and reveal animations).
-      // Without 'unsafe-inline', those animations stop working.
+      // style-src 'unsafe-inline' — REQUIRED for inline `style=`
+      // attributes: next/image, the contact form honeypot and the fill
+      // marker in the look-ahead demo.
       //
       // What we DO lock down:
       //   - no remote script sources by default (Plausible and

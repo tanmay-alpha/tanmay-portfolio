@@ -9,10 +9,9 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main id="top" className="relative w-full pb-20 pt-28 md:pb-28 md:pt-36">
-      <div className="mx-auto max-w-[1100px] px-6 lg:px-8">
-        <span className="eyebrow">404</span>
-        <h1 className="section-heading mt-3">This page doesn&apos;t exist.</h1>
-        <p className="mt-4 max-w-xl text-[15px] leading-[1.75] text-text-2">
+      <div className="shell">
+        <h1 className="section-heading">This page doesn&apos;t exist.</h1>
+        <p className="body-text mt-4">
           The link may be old or mistyped. Everything on the site is reachable
           from the home page.
         </p>

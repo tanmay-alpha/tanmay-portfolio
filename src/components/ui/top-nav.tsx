@@ -5,10 +5,9 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const NAV_ITEMS = [
-  { id: "top", label: "Home" },
   { id: "work", label: "Work" },
-  { id: "services", label: "Services" },
   { id: "experience", label: "Experience" },
+  { id: "services", label: "Services" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ] as const;
@@ -44,7 +43,8 @@ export function TopNav() {
   // Active section detection — uses IntersectionObserver with a rootMargin
   // that biases the active state to whichever section is centered in view.
   useEffect(() => {
-    const ids = NAV_ITEMS.map((item) => item.id);
+    // "top" is observed too, so no link stays lit while the hero is in view.
+    const ids = ["top", ...NAV_ITEMS.map((item) => item.id)];
     const sections = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -126,15 +126,15 @@ export function TopNav() {
   }, []);
 
   return (
-    <nav className={`nav ${scrolled ? "nav-scrolled" : ""}`}>
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 lg:px-8">
+    <>
+    <nav aria-label="Primary" className={`nav ${scrolled ? "nav-scrolled" : ""}`}>
+      <div className="shell flex items-center justify-between py-2.5">
         {/* Logo */}
         <Link
           href="/#top"
-          className="font-mono text-[15px] font-semibold tracking-tight text-text-1 transition-colors duration-150 hover:text-accent"
-          aria-label="[T.] Tanmay Mangal — back to top"
+          className="nav-link font-semibold tracking-tight text-text-1"
         >
-          [T.]
+          Tanmay Mangal
         </Link>
 
         {/* Desktop links */}
@@ -154,7 +154,7 @@ export function TopNav() {
         </ul>
 
         {/* Theme toggle + mobile menu button */}
-        <div className="flex items-center gap-2">
+        <div className="-mr-3 flex items-center">
           <ThemeToggle />
           <button
             ref={openRef}
@@ -163,7 +163,7 @@ export function TopNav() {
             aria-expanded={mobileOpen}
             aria-controls={mobileOpen ? "mobile-navigation" : undefined}
             onClick={() => setMobileOpen((o) => !o)}
-            className="flex h-10 w-10 items-center justify-center text-text-2 md:hidden"
+            className="flex h-11 w-11 items-center justify-center text-text-2 md:hidden"
           >
           {mobileOpen ? (
             <svg
@@ -194,7 +194,10 @@ export function TopNav() {
         </div>
       </div>
 
-      {/* Mobile menu sheet */}
+    </nav>
+
+      {/* Mobile menu sheet. Must stay outside <nav>: its backdrop-filter would
+          become the containing block and clip this fixed overlay to the bar. */}
       {mobileOpen && (
         <div
           id="mobile-navigation"
@@ -204,22 +207,22 @@ export function TopNav() {
           aria-label="Primary navigation"
           className="fixed inset-0 z-[200] flex flex-col overflow-y-auto bg-bg md:hidden"
         >
-          <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-6 py-4">
+          <div className="shell flex items-center justify-between py-2.5">
             <Link
               href="/#top"
               onClick={navigateMobile}
-              className="font-mono text-[15px] font-semibold text-text-1"
+              className="nav-link font-semibold tracking-tight text-text-1"
             >
-              [T.]
+              Tanmay Mangal
             </Link>
-            <div className="flex items-center gap-2">
+            <div className="-mr-3 flex items-center">
               <ThemeToggle />
               <button
                 ref={closeRef}
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMobileOpen(false)}
-                className="flex h-10 w-10 items-center justify-center text-text-2"
+                className="flex h-11 w-11 items-center justify-center text-text-2"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -235,13 +238,13 @@ export function TopNav() {
               </button>
             </div>
           </div>
-          <ul className="flex flex-1 flex-col items-center justify-center gap-8">
+          <ul className="shell flex flex-1 flex-col justify-center gap-3 pb-20">
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/#${item.id}`}
                   onClick={navigateMobile}
-                  className={`text-2xl font-medium tracking-tight ${
+                  className={`flex min-h-[56px] items-center text-[34px] font-bold tracking-tight ${
                     activeId === item.id ? "text-accent" : "text-text-1"
                   }`}
                 >
@@ -252,6 +255,6 @@ export function TopNav() {
           </ul>
         </div>
       )}
-    </nav>
+    </>
   );
 }

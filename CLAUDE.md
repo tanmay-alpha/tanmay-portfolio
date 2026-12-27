@@ -10,8 +10,9 @@ Guidance for coding agents working in this repository. Human-facing docs: README
 ## Conventions
 
 - Next.js 15 App Router, React 18, TypeScript strict with `noUncheckedIndexedAccess`.
-- Styling: Tailwind utilities plus component classes in `src/app/globals.css`. Colors are CSS variables (`--bg`, `--text-1..3`, `--accent`, `--error`, ...) redefined under `html[data-theme="light"]`; never hard-code theme colors in components.
-- Motion: use `Reveal` (`src/components/ui/reveal.tsx`) or the existing `useReducedMotion` pattern so `prefers-reduced-motion` is honored.
+- Styling: Tailwind utilities plus component classes in `src/app/globals.css`. Colors are CSS variables (`--bg`, `--text-1..3`, `--accent`, `--success`, `--error`, ...) redefined under `html[data-theme="light"]`; never hard-code theme colors in components.
+- Layout: `.shell` is the only page container and `.section` the only section wrapper, so left edges and spacing line up.
+- Motion: CSS only. Use the `.reveal` class; it is a progressive enhancement that honors `prefers-reduced-motion` and never hides content without JS.
 - Contact limits live in `src/lib/contact-form.ts` and are shared by the API schema and the client pre-check; change them there only.
 - The canonical origin comes from `SITE_URL` in `src/lib/site.ts`.
 - API routes must never log user-submitted content or raw upstream errors, must bound request bodies (`readTextWithinLimit`) and must rate-limit by `getClientIp`.

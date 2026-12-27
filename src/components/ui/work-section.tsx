@@ -1,185 +1,178 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
+import { DoubleScanVisual, TrajectoryVisual } from "@/components/ui/project-visuals";
 
 type Project = {
   name: string;
   subtitle: string;
-  problem: string;
   built: string;
   decision: string;
-  evidence: string;
   stack: ReadonlyArray<string>;
   github: string;
-  live?: string;
+  live?: { label: string; href: string };
   caseStudy?: string;
-  liveNote?: string;
 };
 
 // Every claim below is taken from the project's own README / repository
 // (checked 2026-11-10). Nothing here is a benchmark or user count.
-const PROJECTS: ReadonlyArray<Project> = [
-  {
-    name: "MAET",
-    subtitle: "Market analytics & paper-trading terminal · NSE / BSE",
-    problem:
-      "Retail research tools show numbers without saying where they came from or whether a backtest is honest.",
-    built:
-      "Screener, charting, a strategy lab (backtests, walk-forward, parameter heatmaps) and a paper-trading engine with OCO brackets and Indian equity charges.",
-    decision:
-      "Backtest rules are evaluated on bar i−1 and filled at bar i's open, so no look-ahead; paper fills require a fresh live quote. The docs state what is and isn't guaranteed.",
-    evidence: "CI on every push; deployed frontend; engineering docs written from the code.",
-    stack: ["typescript", "react 19", "postgresql", "drizzle", "bigquery", "sse"],
-    github: "https://github.com/tanmay-alpha/MAET",
-    live: "https://maet-pi.vercel.app",
-    caseStudy: "/work/maet",
-  },
-  {
-    name: "GatePass",
-    subtitle: "Event admission system · QR passes",
-    problem:
-      "A ticket must be admitted exactly once, even with flaky door-staff connections and several scanners at the same gate.",
-    built:
-      "Organizer dashboard, per-event roles, gates and admission rules, scanner devices with camera scanning, attendee pass pages, audit log and CSV exports.",
-    decision:
-      "Admission is decided inside one database transaction backed by constraints, and the scanner fails closed: no server answer means “not verified”. Retries reuse a request id, so a dropped connection never turns into a false “already used”.",
-    evidence:
-      "Live demo (free tier, data resets on restart). Extensive docs: threat model, test matrix, ADRs. Built on top of CompleteTech-LLC/qr-code-toolkit.",
-    stack: ["typescript", "node", "sql", "zxing (wasm)", "docker"],
-    github: "https://github.com/tanmay-alpha/GatePass",
-    live: "https://gatepass-sandy.vercel.app",
-    caseStudy: "/work/gatepass",
-  },
-  {
-    name: "Crucible",
-    subtitle: "ONNX inference engine from scratch",
-    problem:
-      "I wanted to understand what actually happens between a .onnx file and a prediction.",
-    built:
-      "A C++17 engine with its own protobuf parser, graph executor and 20 operators; a FastAPI model-serving service (pybind11), a Rust CLI, and a Rust/WASM interpreter that runs a fraud model in the browser.",
-    decision:
-      "Unsupported operators and attributes are rejected with an error naming the node, rather than computed wrongly. Output is checked against ONNX Runtime on real models.",
-    evidence:
-      "Honest about limits: single-threaded and several times slower than ONNX Runtime. Browser demo is live; the hosted API is not deployed.",
-    stack: ["c++17", "rust", "webassembly", "fastapi", "pybind11", "react"],
-    github: "https://github.com/tanmay-alpha/onnx-inference-engine",
-    live: "https://crucible-ivory-three.vercel.app",
-    liveNote: "browser demo",
-    caseStudy: "/work/crucible",
-  },
-  {
-    name: "Flight Agent Evaluator",
-    subtitle: "Reliability & safety evaluation for tool-using AI agents",
-    problem:
-      "Scoring only an agent's final answer misses the failures that matter: acting after approval was denied, duplicating a payment on retry, claiming success when nothing was committed.",
-    built:
-      "A deterministic, stateful simulated airline back end plus an evaluator that scores the whole trajectory — tools, arguments, order, side effects and whether the answer is backed by what happened.",
-    decision:
-      "Everything runs offline and deterministically; the same inputs produce byte-identical reports, and the evaluator's own accuracy is measured against labelled traces.",
-    evidence: "CI on Python 3.11–3.13; benchmark and validation commands reproduce from the repo.",
-    stack: ["python", "pydantic", "pytest", "uv"],
-    github: "https://github.com/tanmay-alpha/Flight-Agent-Evaluator",
-  },
-];
+const MAET: Project = {
+  name: "MAET",
+  subtitle: "Market analytics and paper trading for NSE and BSE",
+  built:
+    "A stock screener, charting, a strategy lab with walk-forward backtests, and a paper-trading engine with OCO brackets and Indian equity charges.",
+  decision:
+    "Paper fills require a fresh live quote, and backtests fill at the next bar's open to avoid look-ahead. The docs state what is and isn't guaranteed.",
+  stack: ["TypeScript", "React 19", "PostgreSQL", "Drizzle", "BigQuery", "SSE"],
+  github: "https://github.com/tanmay-alpha/MAET",
+  live: { label: "Live app", href: "https://maet-pi.vercel.app" },
+  caseStudy: "/work/maet",
+};
+
+const GATEPASS: Project = {
+  name: "GatePass",
+  subtitle: "Event admission with single-use QR passes",
+  built:
+    "An organizer dashboard, per-event roles, gates and rules, camera scanning, an audit log and CSV exports. Built on CompleteTech-LLC/qr-code-toolkit.",
+  decision:
+    "Admission is one database transaction backed by constraints. If the server doesn't answer, the scanner says “not verified” instead of guessing.",
+  stack: ["TypeScript", "Node", "SQLite", "ZXing WASM", "Docker"],
+  github: "https://github.com/tanmay-alpha/GatePass",
+  live: { label: "Live demo", href: "https://gatepass-sandy.vercel.app" },
+  caseStudy: "/work/gatepass",
+};
+
+const CRUCIBLE: Project = {
+  name: "Crucible",
+  subtitle: "An ONNX inference engine from scratch",
+  built:
+    "A C++17 engine with its own protobuf parser and 20 operators, a FastAPI service, a Rust CLI, and a WebAssembly runtime that scores fraud in the browser.",
+  decision:
+    "Unsupported operators fail with an error naming the node. Output is checked against ONNX Runtime, which is still several times faster.",
+  stack: ["C++17", "Rust", "WebAssembly", "FastAPI", "pybind11"],
+  github: "https://github.com/tanmay-alpha/onnx-inference-engine",
+  live: { label: "Browser demo", href: "https://crucible-ivory-three.vercel.app" },
+  caseStudy: "/work/crucible",
+};
+
+const FLIGHT: Project = {
+  name: "Flight Agent Evaluator",
+  subtitle: "Reliability and safety tests for tool-using AI agents",
+  built:
+    "A simulated airline back end plus an evaluator that scores the whole trajectory: tools, arguments, order, side effects, and whether the answer matches what happened.",
+  decision:
+    "Everything runs offline, and the same inputs produce byte-identical reports. The evaluator's own accuracy is measured against labelled traces.",
+  stack: ["Python", "Pydantic", "pytest", "uv"],
+  github: "https://github.com/tanmay-alpha/Flight-Agent-Evaluator",
+};
 
 export function WorkSection() {
-  const reduced = useReducedMotion();
-
   return (
-    <section
-      id="work"
-      className="relative w-full border-t border-border py-20 md:py-28"
-    >
-      <div className="mx-auto max-w-[1100px] px-6 lg:px-8">
-        <div className="grid-12 mb-10 gap-y-6 md:mb-14">
-          <div className="col-span-12 md:col-span-2">
-            <span className="eyebrow">Selected work</span>
-          </div>
-          <div className="col-span-12 md:col-span-10">
-            <h2 className="section-heading">Four things I&apos;d show you first.</h2>
-            <p className="mt-4 max-w-2xl text-[15px] leading-[1.75] text-text-2">
-              Chosen for engineering substance, not stack length. Each README
-              says what works and what doesn&apos;t.
-            </p>
-          </div>
-        </div>
+    <section id="work" className="section">
+      <div className="shell">
+        <h2 className="section-heading">Four things I&rsquo;d show you first</h2>
+        <p className="body-text mt-4">
+          Chosen for engineering substance. Each README says what works and
+          what doesn&apos;t.
+        </p>
 
-        <div>
-          {PROJECTS.map((project) => (
-            <motion.article
-              key={project.name}
-              className="project-row"
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-                <div className="md:col-span-3">
-                  <h3 className="project-name">{project.name}</h3>
-                  <p className="mt-2 font-mono text-[10px] uppercase leading-[1.6] tracking-[1.5px] text-text-3">
-                    {project.subtitle}
-                  </p>
-                  <div className="mt-4 flex flex-col items-start gap-2">
-                    {project.caseStudy && (
-                      <Link
-                        href={project.caseStudy}
-                        className="project-github underline decoration-border-strong underline-offset-4"
-                      >
-                        Case study →
-                      </Link>
-                    )}
-                    {project.live && (
-                      <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-github underline decoration-border-strong underline-offset-4"
-                      >
-                        Live{project.liveNote ? ` (${project.liveNote})` : ""} →
-                      </a>
-                    )}
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-github underline decoration-border-strong underline-offset-4"
-                    >
-                      Source on GitHub →
-                    </a>
-                  </div>
-                </div>
+        <div className="mt-12 grid gap-x-10 gap-y-20 md:mt-16 md:grid-cols-2 md:gap-y-24">
+          <WideProject
+            project={MAET}
+            visual={
+              <Screenshot
+                src="/screenshots/maet-home.webp"
+                alt="MAET landing page with an NSE market watch table and index tiles."
+                sizes="(min-width: 1200px) 680px, (min-width: 1024px) 58vw, 100vw"
+              />
+            }
+          />
 
-                <dl className="grid gap-4 text-[14px] leading-[1.7] md:col-span-9">
-                  <Row term="Problem" text={project.problem} />
-                  <Row term="What I built" text={project.built} />
-                  <Row term="Key decision" text={project.decision} />
-                  <Row term="Evidence" text={project.evidence} />
-                </dl>
-                <div className="flex flex-wrap gap-1.5 pt-1 md:col-span-9 md:col-start-4">
-                  {project.stack.map((tag) => (
-                    <span key={tag} className="tech-badge">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.article>
-          ))}
+          <article className="reveal flex flex-col gap-7">
+            <div className="md:min-h-[340px] lg:aspect-[8/5] lg:min-h-0">
+              <DoubleScanVisual />
+            </div>
+            <ProjectText project={GATEPASS} />
+          </article>
+
+          <article className="reveal flex flex-col gap-7">
+            <div className="md:min-h-[340px] lg:aspect-[8/5] lg:min-h-0">
+              <Screenshot
+                src="/screenshots/crucible-fraud-demo.webp"
+                alt="Crucible fraud demo scoring a drained-account transfer at 99.8% fraud probability, entirely in the browser."
+                sizes="(min-width: 1200px) 560px, (min-width: 768px) 46vw, 100vw"
+              />
+            </div>
+            <ProjectText project={CRUCIBLE} />
+          </article>
+
+          <WideProject project={FLIGHT} visual={<TrajectoryVisual />} />
         </div>
       </div>
     </section>
   );
 }
 
-function Row({ term, text }: { term: string; text: string }) {
+function WideProject({ project, visual }: { project: Project; visual: ReactNode }) {
   return (
-    <div className="grid gap-1 sm:grid-cols-[110px_1fr] sm:gap-4">
-      <dt className="font-mono text-[10px] uppercase tracking-[1.5px] text-accent sm:pt-1">
-        {term}
-      </dt>
-      <dd className="text-text-2">{text}</dd>
+    <article className="reveal grid items-center gap-7 md:col-span-2 lg:grid-cols-[7fr_5fr] lg:gap-14">
+      {visual}
+      <ProjectText project={project} />
+    </article>
+  );
+}
+
+function Screenshot({ src, alt, sizes }: { src: string; alt: string; sizes: string }) {
+  return (
+    <div className="visual h-full">
+      <Image
+        src={src}
+        alt={alt}
+        width={1200}
+        height={750}
+        sizes={sizes}
+        className="h-full w-full object-cover object-top"
+      />
+    </div>
+  );
+}
+
+function ProjectText({ project }: { project: Project }) {
+  return (
+    <div>
+      <h3 className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em]">
+        {project.name}
+      </h3>
+      <p className="mt-1.5 text-[16px] text-text-1">{project.subtitle}</p>
+      <p className="body-text mt-4">{project.built}</p>
+      <p className="body-text mt-3">{project.decision}</p>
+      <p className="stack-line mt-4">{project.stack.join(", ")}</p>
+      <div className="mt-2 flex flex-wrap gap-x-6">
+        {project.caseStudy && (
+          <Link href={project.caseStudy} className="text-link">
+            Case study<span className="sr-only"> for {project.name}</span>
+          </Link>
+        )}
+        {project.live && (
+          <a
+            href={project.live.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link"
+          >
+            {project.live.label}
+            <span className="sr-only"> of {project.name}</span>
+          </a>
+        )}
+        <a
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-link"
+        >
+          Source<span className="sr-only"> of {project.name}</span>
+        </a>
+      </div>
     </div>
   );
 }

@@ -1,162 +1,106 @@
-"use client";
-
-import { Reveal } from "@/components/ui/reveal";
-import { useEffect, useRef } from "react";
-
 type Project = {
   name: string;
   oneLiner: string;
   stack: ReadonlyArray<string>;
   github: string;
-  live?: { label: string; href: string };
+  live?: string;
 };
 
 const PROJECTS: ReadonlyArray<Project> = [
   {
     name: "Automated Code Review Tool",
     oneLiner:
-      "Self-hostable PR reviewer: GitHub webhooks, diff parsing, rule-based anti-pattern detection, Next.js dashboard, GitHub Action and VS Code extension. Detection is rule-based by default; the CodeBERT pipeline ships without a trained checkpoint.",
-    stack: ["java 21", "spring boot", "python", "fastapi", "next.js", "postgresql"],
+      "Self-hostable, rule-based PR reviewer with a dashboard, GitHub Action and VS Code extension. The optional CodeBERT pipeline ships without a trained checkpoint.",
+    stack: ["Java 21", "Spring Boot", "Python", "Next.js", "PostgreSQL"],
     github: "https://github.com/tanmay-alpha/automated-code-review-tool",
   },
   {
     name: "RegimeShift",
     oneLiner:
-      "Offline research lab testing whether regime models improve risk control after costs. Its own finding: the HMM allocation does not reliably beat equal weight. Reproducible CLI and negative controls included.",
-    stack: ["python", "pandas", "hmm", "streamlit"],
+      "Offline research lab testing whether regime models improve risk control after costs. Reproducible CLI and negative controls included.",
+    stack: ["Python", "pandas", "HMM", "Streamlit"],
     github: "https://github.com/tanmay-alpha/RegimeShift",
   },
   {
     name: "Lumint",
     oneLiner:
-      "Cross-modal fraud detection — document, URL and UPI analysis in one pipeline. Built at the Canara Bank SuRaksha Hackathon 2.0.",
-    stack: ["python", "fastapi", "next.js", "typescript", "ocr", "opencv"],
+      "Fraud detection across documents, URLs and UPI in one pipeline. Built at the Canara Bank SuRaksha Hackathon 2.0.",
+    stack: ["Python", "FastAPI", "Next.js", "OCR", "OpenCV"],
     github: "https://github.com/tanmay-alpha/lumint",
   },
   {
     name: "FinCalc India",
     oneLiner:
-      "Six financial calculators for Indian users — SIP, EMI, FD, PPF, tax regime comparison.",
-    stack: ["next.js", "typescript", "postgresql", "prisma", "nextauth"],
+      "Financial calculators for Indian users, including SIP, EMI, FD, PPF and tax regime comparison.",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
     github: "https://github.com/tanmay-alpha/fincalc-india",
-    live: { label: "live", href: "https://fincalc-india.vercel.app" },
+    live: "https://fincalc-india.vercel.app",
   },
   {
     name: "FOSSEE Workshop Booking",
     oneLiner:
-      "Workshop booking platform for the FOSSEE Summer Fellowship @ IIT Bombay, 2026.",
-    stack: ["react", "vite", "tailwind", "react-router"],
+      "Workshop booking platform for the FOSSEE Summer Fellowship at IIT Bombay, 2026.",
+    stack: ["React", "Vite", "Tailwind", "React Router"],
     github: "https://github.com/tanmay-alpha/fossee-workshop-booking",
-    live: { label: "live", href: "https://fossee-workshop-platform.vercel.app" },
+    live: "https://fossee-workshop-platform.vercel.app",
   },
   {
     name: "AI Image Forensic Screener",
     oneLiner:
-      "Desktop deepfake detector — ML + EXIF + C2PA provenance in one pipeline.",
-    stack: ["python", "pytorch", "opencv", "pyqt6", "c2pa"],
+      "Desktop deepfake detector combining ML, EXIF and C2PA provenance in one pipeline.",
+    stack: ["Python", "PyTorch", "OpenCV", "PyQt6", "C2PA"],
     github: "https://github.com/tanmay-alpha/AI-Image-Forensic-Screener",
   },
 ];
 
 export function MoreWorkSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = sectionRef.current;
-    if (!root) return;
-    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
-    targets.forEach((el) => el.classList.add("reveal"));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
-    );
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section
-      ref={sectionRef}
-      id="more-work"
-      className="relative w-full border-t border-border py-24 md:py-32 lg:py-40"
-    >
-      <div className="mx-auto max-w-[1100px] px-6 lg:px-8">
-        <div className="grid-12 mb-12 gap-y-8 md:mb-16">
-          <div className="col-span-12 md:col-span-2 flex flex-col gap-3">
-            <span className="eyebrow">More work</span>
-          </div>
-          <div className="col-span-12 md:col-span-10">
-            <Reveal as="h2" y={12} className="section-heading">
-              More projects.
-            </Reveal>
-          </div>
-        </div>
-
-        <div>
-          {PROJECTS.map((project) => (
-            <article
-              key={project.name}
-              data-reveal
-              className="project-row"
-            >
-              <div className="grid grid-cols-1 items-baseline gap-2 md:grid-cols-12 md:gap-8">
-                <h3 className="project-name md:col-span-3">
-                  {project.name}
-                </h3>
-                <div className="md:col-span-6">
-                  <p className="project-desc">{project.oneLiner}</p>
-                </div>
-                <div className="md:col-span-3 flex flex-col items-start gap-3 md:items-end">
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-github"
-                  >
-                    View on GitHub →
-                  </a>
-                  {project.live && (
-                    <a
-                      href={project.live.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-github"
-                    >
-                      View live →
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {project.stack.map((tag) => (
-                  <span key={tag} className="tech-badge">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-16 text-center">
+    <section id="more-work" className="section">
+      <div className="shell">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+          <h2 className="section-heading">More projects</h2>
           <a
             href="https://github.com/tanmay-alpha?tab=repositories"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-xs text-text-2 transition-colors duration-200 hover:text-accent"
+            className="text-link"
           >
-            [ view all repos on github → ]
+            All repositories on GitHub
           </a>
         </div>
+
+        <ul className="mt-10 grid gap-x-10 md:grid-cols-2">
+          {PROJECTS.map((project) => (
+            <li
+              key={project.name}
+              className="flex flex-col border-t border-border pb-6 pt-6"
+            >
+              <h3 className="item-heading">{project.name}</h3>
+              <p className="body-text mt-2 text-[15px]">{project.oneLiner}</p>
+              <p className="stack-line mt-3">{project.stack.join(", ")}</p>
+              <div className="mt-auto flex gap-x-6 pt-1">
+                {project.live && (
+                  <a
+                    href={project.live}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-link"
+                  >
+                    Live app<span className="sr-only"> of {project.name}</span>
+                  </a>
+                )}
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link"
+                >
+                  Source<span className="sr-only"> of {project.name}</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

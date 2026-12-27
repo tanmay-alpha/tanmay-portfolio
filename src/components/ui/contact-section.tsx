@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Code2, Copy, Github, Linkedin, Mail } from "lucide-react";
-import { Reveal } from "@/components/ui/reveal";
 import {
   CONTACT_LIMITS,
   fieldErrorsFromIssues,
@@ -47,12 +46,12 @@ type Link = {
 };
 
 const PROFILE_LINKS: ReadonlyArray<Link> = [
+  { label: "Email", href: `mailto:${CONTACT_EMAIL}`, user: CONTACT_EMAIL, icon: Mail },
   { label: "GitHub", href: "https://github.com/tanmay-alpha", user: "@tanmay-alpha", icon: Github },
   { label: "LinkedIn", href: "https://linkedin.com/in/tanmaymangal", user: "@tanmaymangal", icon: Linkedin },
   { label: "X", href: "https://x.com/TanmayEquity", user: "@TanmayEquity", icon: XIcon },
   { label: "Discord", user: DISCORD_USER, icon: Copy, copyOnClick: DISCORD_USER },
   { label: "LeetCode", href: "https://leetcode.com/u/tanmay-alpha", user: "@tanmay-alpha", icon: Code2 },
-  { label: "Email", href: `mailto:${CONTACT_EMAIL}`, user: CONTACT_EMAIL, icon: Mail },
 ];
 
 export function ContactSection() {
@@ -69,7 +68,6 @@ export function ContactSection() {
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sentTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const sectionRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const isSubmittingRef = useRef(false);
 
@@ -84,28 +82,6 @@ export function ContactSection() {
       clearTimeout(toastTimerRef.current);
       clearTimeout(sentTimerRef.current);
     };
-  }, []);
-
-  // Reveal animation for the section.
-  useEffect(() => {
-    const root = sectionRef.current;
-    if (!root) return;
-    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
-    targets.forEach((el) => el.classList.add("reveal"));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
-    );
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
   }, []);
 
   const resetTurnstile = useCallback(() => {
@@ -218,7 +194,7 @@ export function ContactSection() {
         window.location.href = buildMailto(name, email, message, fallbackRecipient);
         setStatus("error");
         setErrorMsg(
-          "Contact form isn't configured yet — opening your email client instead.",
+          "Opening your email app so you can send this directly.",
         );
         return;
       }
@@ -234,40 +210,25 @@ export function ContactSection() {
   };
 
   return (
-    <section
-      ref={sectionRef}
-      id="contact"
-      className="relative w-full border-t border-border py-24 md:py-32"
-    >
-      <div className="mx-auto max-w-[1100px] px-6 lg:px-8">
-        <div className="grid-12 gap-y-12">
-          <div data-reveal className="col-span-12 md:col-span-5">
-            <span className="eyebrow">Contact</span>
-            <Reveal as="h2" y={12} className="section-heading mt-3">
-              Have a project in mind?
-            </Reveal>
-            <p className="mt-6 max-w-md text-[15px] leading-[1.75] text-text-2">
-              Tell me what you&apos;re building and what you need. Email{" "}
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="text-text-1 underline decoration-border-strong underline-offset-4 transition-colors duration-200 hover:decoration-accent"
-              >
-                {CONTACT_EMAIL}
-              </a>{" "}
-              or use the form. I usually reply within a couple of days.
+    <section id="contact" className="section">
+      <div className="shell">
+        <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <div className="min-w-0">
+            <h2 className="section-heading">Have a project in mind?</h2>
+            <p className="body-text mt-5">
+              Tell me what you&apos;re building and what you need. I usually
+              reply within a couple of days.
             </p>
-            <a
-              href="https://www.linkedin.com/in/tanmaymangal"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 inline-block font-mono text-xs text-text-2 underline decoration-border-strong underline-offset-4 transition-colors duration-200 hover:text-text-1 hover:decoration-accent"
-            >
-              Or message on LinkedIn →
-            </a>
+            <ul className="mt-8">
+              {PROFILE_LINKS.map((link) => (
+                <ProfileLink key={link.label} link={link} onCopy={showCopyToast} />
+              ))}
+            </ul>
+            <CopyToast visible={toastVisible} message="Copied" />
           </div>
 
           {/* Form */}
-          <div data-reveal className="col-span-12 md:col-span-7">
+          <div>
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-6" noValidate>
               {/*
                 Honeypot — hidden from humans, visible to dumb bots.
@@ -335,7 +296,7 @@ export function ContactSection() {
               />
 
               {TURNSTILE_SITE_KEY && (
-                <div data-reveal>
+                <div>
                   <TurnstileWidget
                     key={turnstileResetKey}
                     siteKey={TURNSTILE_SITE_KEY}
@@ -345,7 +306,7 @@ export function ContactSection() {
                 </div>
               )}
               {captchaError && (
-                <p className="font-mono text-xs text-text-3">
+                <p className="text-[14px] text-text-3">
                   Captcha could not load. The email fallback still works.
                 </p>
               )}
@@ -354,16 +315,16 @@ export function ContactSection() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="btn-submit"
+                  className="btn-primary"
                 >
                   {status === "sending"
                     ? "Sending…"
                     : status === "sent"
-                      ? "Sent ✓"
-                      : "Send"}
+                      ? "Sent"
+                      : "Send message"}
                 </button>
-                <p role="status" aria-live="polite" className="font-mono text-xs text-text-2">
-                  {status === "sent" && "Thanks — your message is on its way."}
+                <p role="status" aria-live="polite" className="text-[14px] text-text-2">
+                  {status === "sent" && "Thanks, your message is on its way."}
                   {status === "invalid" && errorMsg}
                   {status === "error" && (
                     <a
@@ -375,25 +336,10 @@ export function ContactSection() {
                   )}
                 </p>
               </div>
-              <p className="text-[12px] text-text-3">
-                Sent straight to my inbox. I usually reply within a couple of
-                days.
-              </p>
             </form>
           </div>
         </div>
 
-        {/* Profile links */}
-        <div data-reveal className="mt-20 grid-12">
-          <div className="col-span-12 md:col-span-10 md:col-start-3">
-            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-6">
-              {PROFILE_LINKS.map((link) => (
-                <ProfileLink key={link.label} link={link} onCopy={showCopyToast} />
-              ))}
-            </ul>
-            <CopyToast visible={toastVisible} message="Copied ✓" />
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -435,7 +381,7 @@ function Field({
   };
   return (
     <div>
-      <label htmlFor={htmlFor} className="eyebrow block">
+      <label htmlFor={htmlFor} className="block text-[15px] font-medium text-text-1">
         {label}
         {required && <span className="ml-1 text-accent" aria-hidden>*</span>}
       </label>
@@ -523,29 +469,30 @@ function ProfileLink({
     }
   };
 
+  const rowClass =
+    "group flex min-h-[52px] w-full items-center gap-3 border-t border-border text-left text-[15px] transition-colors hover:text-accent";
+  const row = (
+    <>
+      {copied ? (
+        <Check className="h-4 w-4 shrink-0 text-accent" />
+      ) : (
+        <Icon className="h-4 w-4 shrink-0 text-text-3 transition-colors group-hover:text-accent" />
+      )}
+      <span className="w-20 shrink-0 font-medium">{link.label}</span>
+      <span className="min-w-0 text-text-2 [overflow-wrap:anywhere]">{link.user}</span>
+    </>
+  );
+
   if (link.copyOnClick) {
     return (
       <li>
         <button
           type="button"
           onClick={handleClick}
-          title={link.user}
           aria-label={`Copy ${link.label} username ${link.user} to clipboard`}
-          className="group flex flex-col items-center gap-2 text-center"
+          className={rowClass}
         >
-          <span className="flex h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 text-text-2 transition-colors duration-200 group-hover:border-accent group-hover:text-accent">
-            {copied ? (
-              <Check className="h-[14px] w-[14px] text-accent" aria-hidden />
-            ) : (
-              <Icon className="h-[14px] w-[14px]" />
-            )}
-            <span className="font-mono text-[11px] text-text-2 group-hover:text-text-1">
-              {link.user}
-            </span>
-          </span>
-          <span className="eyebrow transition-colors duration-200 group-hover:text-text-2">
-            {link.label}
-          </span>
+          {row}
         </button>
       </li>
     );
@@ -559,16 +506,9 @@ function ProfileLink({
         href={link.href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        title={link.user}
-        aria-label={link.label}
-        className="group flex flex-col items-center gap-2 text-center"
+        className={rowClass}
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-2 transition-colors duration-200 group-hover:border-accent group-hover:text-accent">
-          <Icon className="h-[18px] w-[18px]" />
-        </span>
-        <span className="eyebrow transition-colors duration-200 group-hover:text-text-2">
-          {link.label}
-        </span>
+        {row}
       </a>
     </li>
   );
@@ -579,7 +519,7 @@ function CopyToast({ visible, message }: { visible: boolean; message: string }) 
     <div
       aria-live="polite"
       aria-atomic
-      className={`pointer-events-none fixed bottom-6 right-6 z-50 rounded-md border border-border bg-surface px-4 py-2 font-mono text-xs text-text-1 transition-all duration-200 ${
+      className={`pointer-events-none fixed bottom-6 right-6 z-50 rounded-md border border-border bg-surface px-4 py-2 text-[14px] text-text-1 transition-all duration-200 ${
         visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
       }`}
     >

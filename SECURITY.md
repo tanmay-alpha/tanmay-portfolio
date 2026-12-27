@@ -92,12 +92,10 @@ report-uri /api/csp-report;
 - The XSS risk is mitigated by the lack of any user-controlled
   HTML rendering: every string that lands in the DOM is
   React-escaped, and there is no CMS or markdown renderer.
-- **`style-src 'unsafe-inline'`** is required for Tailwind
-  utility classes that emit dynamic inline `style=` attributes
-  (Framer Motion's transform/translateY props, the data-reveal
-  reveal animations, the aurora orb's WebGL position). Without
-  it, ~50 console errors fire on every page load and reveal
-  animations stop working.
+- **`style-src 'unsafe-inline'`** is required for inline `style=`
+  attributes: the ones `next/image` puts on every image, the contact
+  form's hidden honeypot, and the moving fill marker in the look-ahead
+  demo.
 - **`'unsafe-eval'` is NOT allowed in production.** We don't use
   `eval`, `new Function`, or runtime template compilation anywhere.
   `next.config.js` adds `'unsafe-eval'` to `script-src` only when

@@ -65,3 +65,11 @@ Status: [ ] open · [~] in progress · [x] done
 - [x] Custom 404 and error pages; robots disallows `/api/`; sitemap no longer claims a fake `lastModified`; site URL centralised (`NEXT_PUBLIC_SITE_URL` override).
 - [x] Removed dead code: `src/lib/hooks.ts`, `src/data/now.json`.
 - [x] `.env.example`, `typecheck` script + CI step, `.gitignore` deduplicated, SECURITY.md/setup docs de-staled (LeetCode route, `/contact` path, three-mesh-bvh override).
+
+## Round 5 (2026-12-28 visual redesign)
+- [x] Mobile menu opened as a 67px strip once the page was scrolled (nav `backdrop-filter` contained the fixed sheet); sheet moved outside `<nav>`.
+- [x] `border` / `border-strong` were never defined in Tailwind, so dividers rendered light grey in dark mode. Dark `--text-2`/`--text-3` were inverted. Both fixed.
+- [x] Homepage: project screenshots and diagrams, look-ahead bias demo, About/Education/Now merged, one container width.
+- [x] Framer Motion removed; reveals are CSS only and content no longer depends on JS to be visible.
+- [ ] BLOCKED (owner): Vercel still has no env vars, so the contact form opens the visitor's email app instead of sending.
+- [ ] Owner: a GatePass scanner or dashboard screenshot would beat the sign-in page in its case study.

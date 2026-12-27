@@ -74,7 +74,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-[rgba(255,255,255,0.04)] text-text-2 transition-colors duration-200 hover:border-accent hover:text-accent"
+      className="flex h-11 w-11 items-center justify-center rounded-lg text-text-2 transition-colors duration-200 hover:text-accent"
     >
       {mounted && theme === "dark" ? (
         <Sun className="h-[16px] w-[16px]" aria-hidden />
