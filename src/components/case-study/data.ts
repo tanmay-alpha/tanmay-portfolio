@@ -62,9 +62,9 @@ export const CASE_STUDIES: ReadonlyArray<CaseStudy> = [
       },
       {
         src: "/screenshots/maet-screener.webp",
-        alt: "MAET stock screener listing NSE companies with price, change, volume and ISIN, with a notice that the database is offline.",
+        alt: "MAET stock screener listing NSE companies with price, change, volume and ISIN, with a note that fundamentals are not available.",
         caption:
-          "Screener, captured 10 Nov 2026 while the database was unreachable. The page says so and falls back to the NSE company list with quotes only.",
+          "Screener, captured 28 Dec 2026. Market cap and sector had no data at the time, so the page says fundamentals are not available and shows dashes.",
       },
     ],
     sections: [

@@ -173,7 +173,7 @@ export async function POST(req: NextRequest) {
         {
           ok: false,
           error:
-            "Contact form captcha is not configured correctly. Please use the mailto link instead.",
+            "The contact form is unavailable. Please email instead.",
           fallbackMailto: "mailto:mangaltanmay7@gmail.com",
         },
         { status: 503 },
@@ -204,7 +204,7 @@ export async function POST(req: NextRequest) {
       {
         ok: false,
         error:
-          "Contact form is not configured (missing RESEND_API_KEY or CONTACT_TO_EMAIL). Please use the mailto link instead.",
+          "The contact form is unavailable. Please email instead.",
         fallbackMailto: `mailto:${toEmail ?? "mangaltanmay7@gmail.com"}`,
       },
       { status: 503 },

@@ -20,7 +20,7 @@ const PROJECTS: ReadonlyArray<Project> = [
   {
     name: "GridStorm",
     description:
-      "A what-if simulator for power grids. Switch off a plant or a line and see who loses power.",
+      "A what-if simulator for power grids. Switch off a plant or a line and see how much demand can’t be met.",
     stack: "Python, PyPSA, Grid2Op",
     github: "https://github.com/tanmay-alpha/GridStorm",
     live: "https://gridstorm.vercel.app",
@@ -28,7 +28,7 @@ const PROJECTS: ReadonlyArray<Project> = [
   {
     name: "PassagePort",
     description:
-      "Search your own PDFs and notes, and get answers that point to the exact page. Built on praveenc’s simple-knowledge-base.",
+      "Search your own PDFs and notes, and get answers that point to the exact page or section. Built on praveenc’s simple-knowledge-base.",
     stack: "Python, PostgreSQL, ONNX",
     github: "https://github.com/tanmay-alpha/PassagePort",
     live: "https://passageport.vercel.app",

@@ -137,8 +137,8 @@ export function ContactSection() {
       setStatus("error");
       setErrorMsg(
         captchaError
-          ? "Captcha couldn't load. Email me instead."
-          : "Please complete the captcha first.",
+          ? "The captcha couldn’t load. Email me instead."
+          : "Please complete the captcha first, or email me instead.",
       );
       return;
     }
@@ -161,7 +161,6 @@ export function ContactSection() {
       });
       const data: {
         ok: boolean;
-        error?: string;
         fallbackMailto?: string;
         issues?: unknown;
       } = await res.json();
@@ -194,16 +193,20 @@ export function ContactSection() {
         window.location.href = buildMailto(name, email, message, fallbackRecipient);
         setStatus("error");
         setErrorMsg(
-          "Opening your email app so you can send this directly.",
+          `The form can’t send right now. If your email app didn’t open, write to ${CONTACT_EMAIL}.`,
         );
         return;
       }
       setStatus("error");
-      setErrorMsg(data.error ?? "Couldn't send. Email me instead.");
+      setErrorMsg(
+        res.status === 429
+          ? "Too many messages. Try again in a few minutes, or email me instead."
+          : "Your message couldn’t be sent. Email me instead.",
+      );
     } catch {
       resetTurnstile();
       setStatus("error");
-      setErrorMsg("Couldn't reach the server. Email me instead.");
+      setErrorMsg("Couldn’t reach the server. Email me instead.");
     } finally {
       isSubmittingRef.current = false;
     }
@@ -306,7 +309,7 @@ export function ContactSection() {
               )}
               {captchaError && (
                 <p className="text-[14px] text-text-3">
-                  Captcha could not load. The email fallback still works.
+                  The captcha couldn’t load, so please email me instead.
                 </p>
               )}
 
@@ -330,7 +333,7 @@ export function ContactSection() {
                       href={buildMailto(name, email, message)}
                       className="underline decoration-border-strong underline-offset-4 transition-colors duration-200 hover:text-text-1 hover:decoration-accent"
                     >
-                      {errorMsg || "Couldn't send. Email me instead."}
+                      {errorMsg}
                     </a>
                   )}
                 </p>

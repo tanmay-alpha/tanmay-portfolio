@@ -73,7 +73,7 @@ script-src 'self' 'unsafe-inline';
 style-src 'self' 'unsafe-inline';
 connect-src 'self';
 frame-src 'none';
-worker-src 'self' blob:;
+worker-src 'self';
 object-src 'none';
 frame-ancestors 'none';
 base-uri 'self';
@@ -201,16 +201,16 @@ the Turnstile env vars.
 
 ### Image proxy `/_next/image`
 
-`remotePatterns` is set to an **empty allowlist** because the only
-image on the site is `/tanmay.jpg` (self-hosted). If a future change
+`remotePatterns` is set to an **empty allowlist** because every image
+on the site is self-hosted in `public/`. If a future change
 introduces remote images, the host MUST be added to
 `IMAGE_REMOTE_PATTERNS` in `next.config.js`. Leaving the allowlist
 unset has historically been an SSRF vector.
 
 ## Dependency policy
 
-- `npm audit --omit=dev` is expected to be clean. CI should fail the
-  build otherwise.
+- `npm audit` is expected to be clean. CI does not run it, so check it
+  before merging dependency changes.
 - Next.js is pinned to the latest 15.5.x release line. The 14.x line
   has unpatched high-severity CVEs (cache poisoning, RSC DoS, image
   optimizer SSRF) and is **not** eligible for new deployments.

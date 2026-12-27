@@ -28,6 +28,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: study.description,
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Tanmay Mangal" }],
     },
+    // Without this, shared links show the home page's title and description.
+    twitter: {
+      card: "summary_large_image",
+      title: `${study.name} case study — Tanmay Mangal`,
+      description: study.description,
+      images: ["/opengraph-image"],
+      creator: "@TanmayEquity",
+    },
   };
 }
 

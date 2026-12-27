@@ -21,7 +21,7 @@ export function MarketsSection() {
             <p className="body-text mt-5">
               Buy at the morning price using a signal you only get at the
               close. It&rsquo;s an easy mistake to make in code, and the profit
-              looks great. Flip the switch to see it go.
+              looks great. Flip the switch to see it shrink.
             </p>
           </div>
           <LookAheadDemo />
