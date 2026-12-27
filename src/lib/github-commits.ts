@@ -9,8 +9,15 @@ export type GithubEventCommit = {
   };
 };
 
+/**
+ * Since October 2025 the public Events API no longer includes `commits` in
+ * PushEvent payloads; only `head`, `before`, `ref`, `push_id` and
+ * `repository_id` remain. Older payloads still carry `commits`, so both
+ * shapes are accepted.
+ */
 export type GithubPushPayload = {
   commits?: unknown;
+  head?: unknown;
 };
 
 export type Commit = {
@@ -42,9 +49,28 @@ export function mapPushEvent(evt: {
   if (!evt || typeof evt !== "object") return [];
 
   const payload = evt.payload as GithubPushPayload;
-  if (!payload || !Array.isArray(payload.commits)) return [];
+  if (!payload || typeof payload !== "object") return [];
 
   const repo = evt.repo.name;
+  if (!Array.isArray(payload.commits)) {
+    // Slim payload: the pushed head is the newest commit and the event time
+    // is the push time. The message needs another API call, so it is empty.
+    if (typeof payload.head !== "string" || payload.head.length === 0) return [];
+    const sha = payload.head;
+    return [
+      {
+        id: sha,
+        repo,
+        message: "",
+        url: `https://github.com/${repo}/commit/${sha}`,
+        sha7: sha.slice(0, 7),
+        timestamp: evt.created_at,
+        additions: null,
+        deletions: null,
+      },
+    ];
+  }
+
   return payload.commits
     .filter((candidate): candidate is GithubEventCommit => {
       return (

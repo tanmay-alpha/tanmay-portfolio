@@ -1,6 +1,6 @@
 # Resend setup (contact form)
 
-The contact form on `/contact` POSTs to `/api/contact`, which forwards
+The contact form in the home page's `#contact` section POSTs to `/api/contact`, which forwards
 submissions to your email via [Resend](https://resend.com). The site
 works **without** these env vars — submissions fall back to a `mailto:`
 link — but you'll want to configure them for a real working form.

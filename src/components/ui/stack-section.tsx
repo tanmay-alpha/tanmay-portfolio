@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { Reveal } from "@/components/ui/reveal";
 import { useEffect, useRef } from "react";
 
 type Level = "primary" | "working" | "familiar";
@@ -134,15 +134,9 @@ export function StackSection() {
             <span className="eyebrow">Stack</span>
           </div>
           <div className="col-span-12 md:col-span-10">
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="section-heading"
-            >
+            <Reveal as="h2" y={12} className="section-heading">
               What I work with.
-            </motion.h2>
+            </Reveal>
             <p className="mt-4 max-w-2xl text-[13px] text-text-3">
               <span className="mr-4 inline-flex items-center">
                 <span aria-hidden className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-rust" />

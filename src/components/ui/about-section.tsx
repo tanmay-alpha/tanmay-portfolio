@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { Reveal } from "@/components/ui/reveal";
 
 export function AboutSection() {
   return (
@@ -14,13 +14,7 @@ export function AboutSection() {
             <span className="eyebrow">About</span>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-12 md:col-span-10"
-          >
+          <Reveal className="col-span-12 md:col-span-10">
             <p className="max-w-3xl text-[20px] leading-[1.55] text-text-1 text-balance md:text-[22px]">
               I&apos;m Tanmay, a B.Tech CSE student at VIT Bhopal graduating in
               2028. I build full-stack products, financial-data tools and ML
@@ -47,7 +41,7 @@ export function AboutSection() {
             >
               [ read the resume → ]
             </a>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

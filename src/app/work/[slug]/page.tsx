@@ -19,11 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${study.name} case study`,
     description: study.description,
     alternates: { canonical: `/work/${study.slug}` },
+    // A segment-level openGraph object replaces the root one, so the
+    // root opengraph-image has to be listed again here.
     openGraph: {
       type: "article",
       url: `/work/${study.slug}`,
       title: `${study.name} case study — Tanmay Mangal`,
       description: study.description,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Tanmay Mangal" }],
     },
   };
 }

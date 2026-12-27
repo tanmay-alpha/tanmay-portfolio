@@ -1,6 +1,6 @@
 # Cloudflare Turnstile setup (contact form)
 
-The contact form on `/contact` can be protected by Cloudflare Turnstile
+The contact form in the home page's `#contact` section can be protected by Cloudflare Turnstile
 — a privacy-first CAPTCHA that doesn't sell user data and doesn't
 present a challenge for most legitimate users. The site is fully
 functional **without** these env vars; Turnstile is purely additive

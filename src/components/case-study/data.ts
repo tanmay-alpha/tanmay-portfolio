@@ -209,6 +209,79 @@ export const CASE_STUDIES: ReadonlyArray<CaseStudy> = [
     sources:
       "Sources: the repository’s docs/architecture.md, docs/security-and-threat-model.md, docs/test-matrix.md and docs/decisions/ (ADRs 0001, 0003, 0007, 0009), plus its README for the upstream attribution and hosting status.",
   },
+  {
+    slug: "crucible",
+    name: "Crucible",
+    title: "Crucible: an ONNX inference engine written from scratch, and honest about speed",
+    description:
+      "Case study of Crucible: a C++17 ONNX inference engine with its own protobuf parser, checked against ONNX Runtime, plus a FastAPI service, a Rust CLI and a WebAssembly runtime for an in-browser fraud model.",
+    lede: "A from-scratch ONNX inference engine and the small model-serving product around it. The goal was to understand what happens between a .onnx file and a prediction, and to be exact about what the engine does and does not support.",
+    live: "https://crucible-ivory-three.vercel.app",
+    github: "https://github.com/tanmay-alpha/onnx-inference-engine",
+    stack: ["c++17", "eigen", "pybind11", "fastapi", "rust", "webassembly", "react"],
+    shots: [
+      {
+        src: "/screenshots/crucible-fraud-demo.webp",
+        alt: "Crucible fraud demo scoring a drained-account transfer of ₹2,01,350 as 99.8% fraud probability, with a WASM call time under 0.1 ms, a 195-byte model and zero bytes sent to the server.",
+        caption:
+          "The live fraud demo. The 195-byte model runs in the browser on the WebAssembly runtime, so the transaction never leaves the tab. The hosted API is not deployed, so server-backed pages report the backend as offline.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Problem",
+        paragraphs: [
+          "Inference runtimes are usually used as black boxes. I wanted to build one end to end: decode the model file, schedule the graph, implement the operators, and prove the outputs match a reference implementation.",
+          "Crucible is a learning and portfolio project. It is correct on the models it supports and refuses the ones it does not, but it is not fast, and the README leads with that.",
+        ],
+      },
+      {
+        heading: "Architecture",
+        points: [
+          "Native engine (C++17): a hand-written protobuf wire-format parser for ONNX (no libprotobuf), a graph executor that runs nodes in topological order with zero-copy weights and frees intermediates after their last use, and 20 operators. Eigen 3.4 provides the dense matrix multiply.",
+          "FastAPI service: users upload ONNX models, inspect their inputs, opset and unsupported nodes, and run inference on the native engine through pybind11. If the native module is missing, /infer returns 503; there is no fallback that fakes results.",
+          "Rust CLI over the engine’s C ABI for model info and benchmarks.",
+          "Browser runtime: a separate, much smaller pure-Rust interpreter compiled to WebAssembly (5 operators, about 94 KB) that runs the demo fraud model client-side. The UI labels which backend produced every result.",
+        ],
+      },
+      {
+        heading: "Constraints and tradeoffs",
+        points: [
+          "Own protobuf parser instead of libprotobuf: the build stays small and needs no protoc or abseil, at the cost of decoding only the ONNX fields the engine needs.",
+          "Interpreter, not a compiler: no fusion, memory planning or threading. That keeps the executor short and checkable against the spec, and it is the main reason Crucible is slower than ONNX Runtime.",
+          "Reject instead of approximate: unsupported operators and attributes (dilations other than 1, asymmetric pads, auto_pad SAME, ceil_mode, non-float32 inputs, external-data initializers and more) fail with an error naming the node and attribute, both at upload time and at run time.",
+          "Two runtimes: the browser uses its own Rust interpreter rather than the C++ engine compiled with Emscripten. The .wasm stays small, but its operator set is enough for the fraud model and not for any CNN, and the UI says so.",
+        ],
+      },
+      {
+        heading: "Hard parts",
+        points: [
+          "Opset-dependent semantics: Softmax before and after opset 13, Gelu’s approximate attribute and AveragePool’s count_include_pad are handled per opset rather than assumed.",
+          "Untrusted models: a roughly 100-byte Conv with large pads can ask for about 640 GB. The engine enforces limits per tensor and for all live intermediates together, checks shape products for overflow, uses 64-bit pad arithmetic, and checks a wall-clock deadline between nodes and inside Conv and pooling loops. The API maps these to 422 and 504.",
+          "Performance without giving up correctness: weights are no longer copied per run, conv results are written straight to the output, and 1×1 and depthwise convolutions have fast paths. Per the README, that made ResNet18 about 1.5× faster and MobileNetV2 about 3.5–4× faster than the original code.",
+        ],
+      },
+      {
+        heading: "Testing",
+        points: [
+          "Parity with ONNX Runtime: the fraud model within 1e-5, ResNet18 and MobileNetV2 from the ONNX model zoo within rtol/atol 1e-3 with the same top-1 class, and 67 single-operator graphs covering broadcasting, groups, padding, axes and opsets 11–20.",
+          "Suites listed in the README: 143 GoogleTest cases, 75 parity tests, 78 server tests (including /infer output against onnxruntime), 24 WASM tests with 12 ORT-generated fixtures, and 2 CLI tests.",
+          "CI builds the engine on Ubuntu (GCC, -Werror) and Windows (MSVC), runs ctest and the parity suite on both, and on Linux runs the server tests against the real native module so a missing build fails instead of skipping.",
+        ],
+      },
+      {
+        heading: "Limitations and what I’d do next",
+        points: [
+          "It is slow: single-threaded, 3.8× (ResNet18) and 6.7× (MobileNetV2) slower than single-thread ONNX Runtime and 15–23× slower than ORT’s default thread pool, measured on one laptop with about ±10% run-to-run variation.",
+          "Only the listed operators and models are supported; anything else is untested. Only the first graph output is returned.",
+          "The hosted API is not deployed. On Render’s free plan uploaded models would live on ephemeral disk and be lost on restart.",
+          "Known security gaps from the README: the JWT is kept in localStorage, the frontend CSP allows inline scripts, rate limits are per process, and a single large MatMul runs to completion before the deadline is checked again.",
+        ],
+      },
+    ],
+    sources:
+      "Source: the repository’s README (architecture, supported operators, parity table, test counts, security notes, benchmarks and trade-offs), read on 19 Nov 2026.",
+  },
 ];
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {

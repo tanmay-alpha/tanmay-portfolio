@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { THEME_INIT_SCRIPT } from "./theme-initializer";
 import "./globals.css";
 import { TopNav } from "@/components/ui/top-nav";
+import { SITE_URL } from "@/lib/site";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -17,16 +18,27 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl = "https://tanmay-portfolio-coral.vercel.app";
+// Italic serif accents (footer wordmark, education card). Not above the
+// fold, so it is not preloaded and cannot compete with the hero LCP.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["400"],
+  variable: "--font-fraunces",
+  display: "swap",
+  preload: false,
+});
+
+const DESCRIPTION =
+  "Tanmay Mangal - software engineer (B.Tech CSE, VIT Bhopal, 2028) building financial systems, full-stack products and applied ML. Available for selected freelance projects.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Tanmay Mangal",
     template: "%s — Tanmay Mangal",
   },
-  description:
-    "Tanmay Mangal - software engineer (B.Tech CSE, VIT Bhopal, 2028) building financial systems, full-stack products and applied ML. Available for selected freelance projects.",
+  description: DESCRIPTION,
   keywords: [
     "Tanmay Mangal",
     "VIT Bhopal",
@@ -41,32 +53,24 @@ export const metadata: Metadata = {
     "FinCalc India",
     "Portfolio",
   ],
-  authors: [{ name: "Tanmay Mangal", url: siteUrl }],
+  authors: [{ name: "Tanmay Mangal", url: SITE_URL }],
   creator: "Tanmay Mangal",
+  alternates: { canonical: "/" },
+  // og:image comes from the app/opengraph-image.tsx file convention.
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: siteUrl,
+    url: SITE_URL,
     siteName: "Tanmay Mangal",
     title: "Tanmay Mangal",
-    description:
-      "Tanmay Mangal - software engineer (B.Tech CSE, VIT Bhopal, 2028) building financial systems, full-stack products and applied ML. Available for selected freelance projects.",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Tanmay Mangal",
-      },
-    ],
+    description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
     title: "Tanmay Mangal",
-    description:
-      "Tanmay Mangal - software engineer (B.Tech CSE, VIT Bhopal, 2028) building financial systems, full-stack products and applied ML. Available for selected freelance projects.",
+    description: DESCRIPTION,
     images: ["/opengraph-image"],
-    creator: "@tanmay_alpha",
+    creator: "@TanmayEquity",
   },
   robots: {
     index: true,
@@ -75,7 +79,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07080E",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#07080E" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F6F1" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -92,7 +99,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${jetbrains.variable}`}
+      className={`${interTight.variable} ${jetbrains.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-bg text-text-1 antialiased overflow-x-hidden">

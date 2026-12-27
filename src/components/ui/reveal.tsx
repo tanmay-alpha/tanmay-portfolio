@@ -14,7 +14,7 @@ type Props = {
   /** Class name passthrough. */
   className?: string;
   /** Render as a different HTML element. Default "div". */
-  as?: "div" | "section" | "article" | "header" | "li";
+  as?: "div" | "section" | "article" | "header" | "li" | "h2";
 };
 
 /**

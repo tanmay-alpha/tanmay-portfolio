@@ -66,6 +66,7 @@ const PROJECTS: ReadonlyArray<Project> = [
     github: "https://github.com/tanmay-alpha/onnx-inference-engine",
     live: "https://crucible-ivory-three.vercel.app",
     liveNote: "browser demo",
+    caseStudy: "/work/crucible",
   },
   {
     name: "Flight Agent Evaluator",

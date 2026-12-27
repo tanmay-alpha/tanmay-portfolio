@@ -1,8 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Github, Linkedin, Mail, Code2, Copy } from "lucide-react";
-import { motion } from "framer-motion";
+import { Check, Code2, Copy, Github, Linkedin, Mail } from "lucide-react";
+import { Reveal } from "@/components/ui/reveal";
+import {
+  CONTACT_LIMITS,
+  fieldErrorsFromIssues,
+  validateContactFields,
+  type ContactField,
+  type ContactFieldErrors,
+} from "@/lib/contact-form";
 import { TurnstileWidget } from "./turnstile-widget";
 
 // Cloudflare Turnstile site key. The widget is ONLY rendered when this
@@ -12,7 +19,7 @@ import { TurnstileWidget } from "./turnstile-widget";
 // (and the honeypot + rate limit + origin check still hold).
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "sent" | "invalid" | "error";
 
 const CONTACT_EMAIL = "mangaltanmay7@gmail.com";
 const DISCORD_USER = "trader_tanmay_29382";
@@ -58,20 +65,24 @@ export function ContactSection() {
   const [captchaError, setCaptchaError] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [toastVisible, setToastVisible] = useState(false);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sentTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sectionRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const isSubmittingRef = useRef(false);
 
   const showCopyToast = () => {
     setToastVisible(true);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToastVisible(false), 1500);
   };
 
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      clearTimeout(toastTimerRef.current);
+      clearTimeout(sentTimerRef.current);
     };
   }, []);
 
@@ -113,9 +124,35 @@ export function ContactSection() {
     setTurnstileToken("");
   }, []);
 
+  // Editing a field clears its error so stale messages don't linger.
+  const updateField = (field: ContactField, setter: (v: string) => void) => (value: string) => {
+    setter(value);
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const showFieldErrors = (errors: ContactFieldErrors) => {
+    setFieldErrors(errors);
+    setStatus("invalid");
+    setErrorMsg("Please fix the highlighted fields.");
+    const first = (["name", "email", "message"] as const).find((f) => errors[f]);
+    if (first) formRef.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmittingRef.current) return;
+
+    const clientErrors = validateContactFields({ name, email, message });
+    if (Object.keys(clientErrors).length > 0) {
+      showFieldErrors(clientErrors);
+      return;
+    }
+    setFieldErrors({});
 
     // If Turnstile is configured, let the submit attempt surface a useful
     // fallback instead of disabling the form forever when the widget cannot
@@ -146,7 +183,12 @@ export function ContactSection() {
           turnstileToken: TURNSTILE_SITE_KEY ? turnstileToken : undefined,
         }),
       });
-      const data: { ok: boolean; error?: string; fallbackMailto?: string } = await res.json();
+      const data: {
+        ok: boolean;
+        error?: string;
+        fallbackMailto?: string;
+        issues?: unknown;
+      } = await res.json();
 
       if (data.ok) {
         setStatus("sent");
@@ -154,11 +196,20 @@ export function ContactSection() {
         setEmail("");
         setMessage("");
         resetTurnstile();
-        setTimeout(() => setStatus("idle"), 3000);
+        clearTimeout(sentTimerRef.current);
+        sentTimerRef.current = setTimeout(() => setStatus("idle"), 3000);
         return;
       }
 
       resetTurnstile();
+
+      if (res.status === 400) {
+        const serverErrors = fieldErrorsFromIssues(data.issues);
+        if (Object.keys(serverErrors).length > 0) {
+          showFieldErrors(serverErrors);
+          return;
+        }
+      }
 
       if (res.status === 503 && data.fallbackMailto) {
         const fallbackRecipient = data.fallbackMailto.startsWith("mailto:")
@@ -192,15 +243,9 @@ export function ContactSection() {
         <div className="grid-12 gap-y-12">
           <div data-reveal className="col-span-12 md:col-span-5">
             <span className="eyebrow">Contact</span>
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="section-heading mt-3"
-            >
+            <Reveal as="h2" y={12} className="section-heading mt-3">
               Have a project in mind?
-            </motion.h2>
+            </Reveal>
             <p className="mt-6 max-w-md text-[15px] leading-[1.75] text-text-2">
               Tell me what you&apos;re building and what you need. Email{" "}
               <a
@@ -223,7 +268,7 @@ export function ContactSection() {
 
           {/* Form */}
           <div data-reveal className="col-span-12 md:col-span-7">
-            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-6" noValidate>
               {/*
                 Honeypot — hidden from humans, visible to dumb bots.
                 Belt and suspenders: positioned off-screen, removed from
@@ -261,7 +306,10 @@ export function ContactSection() {
                 label="Name"
                 htmlFor="name"
                 value={name}
-                onChange={setName}
+                onChange={updateField("name", setName)}
+                error={fieldErrors.name}
+                maxLength={CONTACT_LIMITS.nameMax}
+                autoComplete="name"
                 required
               />
               <Field
@@ -269,14 +317,19 @@ export function ContactSection() {
                 htmlFor="email"
                 type="email"
                 value={email}
-                onChange={setEmail}
+                onChange={updateField("email", setEmail)}
+                error={fieldErrors.email}
+                maxLength={CONTACT_LIMITS.emailMax}
+                autoComplete="email"
                 required
               />
               <Field
                 label="Message"
                 htmlFor="message"
                 value={message}
-                onChange={setMessage}
+                onChange={updateField("message", setMessage)}
+                error={fieldErrors.message}
+                maxLength={CONTACT_LIMITS.messageMax}
                 textarea
                 required
               />
@@ -309,14 +362,18 @@ export function ContactSection() {
                       ? "Sent ✓"
                       : "Send"}
                 </button>
-                {status === "error" && (
-                  <a
-                    href={buildMailto(name, email, message)}
-                    className="font-mono text-xs text-text-2 underline decoration-border-strong underline-offset-4 transition-colors duration-200 hover:text-text-1 hover:decoration-accent"
-                  >
-                    {errorMsg || "Couldn't send. Email me instead."}
-                  </a>
-                )}
+                <p role="status" aria-live="polite" className="font-mono text-xs text-text-2">
+                  {status === "sent" && "Thanks — your message is on its way."}
+                  {status === "invalid" && errorMsg}
+                  {status === "error" && (
+                    <a
+                      href={buildMailto(name, email, message)}
+                      className="underline decoration-border-strong underline-offset-4 transition-colors duration-200 hover:text-text-1 hover:decoration-accent"
+                    >
+                      {errorMsg || "Couldn't send. Email me instead."}
+                    </a>
+                  )}
+                </p>
               </div>
               <p className="text-[12px] text-text-3">
                 Sent straight to my inbox. I usually reply within a couple of
@@ -348,6 +405,9 @@ function Field({
   type = "text",
   value,
   onChange,
+  error,
+  maxLength,
+  autoComplete,
   textarea = false,
   required = false,
 }: {
@@ -356,37 +416,50 @@ function Field({
   type?: string;
   value: string;
   onChange: (v: string) => void;
+  error?: string;
+  maxLength?: number;
+  autoComplete?: string;
   textarea?: boolean;
   required?: boolean;
 }) {
+  const errorId = `${htmlFor}-error`;
+  const shared = {
+    id: htmlFor,
+    name: htmlFor,
+    value,
+    required,
+    maxLength,
+    autoComplete,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? errorId : undefined,
+  };
   return (
-    <label htmlFor={htmlFor} className="block">
-      <span className="eyebrow block">
+    <div>
+      <label htmlFor={htmlFor} className="eyebrow block">
         {label}
-        {required && <span className="ml-1 text-accent">*</span>}
-      </span>
+        {required && <span className="ml-1 text-accent" aria-hidden>*</span>}
+      </label>
       {textarea ? (
         <textarea
-          id={htmlFor}
-          name={htmlFor}
-          value={value}
+          {...shared}
           onChange={(e) => onChange(e.target.value)}
-          required={required}
           rows={5}
           className="form-textarea mt-2"
         />
       ) : (
         <input
-          id={htmlFor}
-          name={htmlFor}
+          {...shared}
           type={type}
-          value={value}
           onChange={(e) => onChange(e.target.value)}
-          required={required}
           className="form-input mt-2"
         />
       )}
-    </label>
+      {error && (
+        <p id={errorId} className="form-error mt-2">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -411,6 +484,13 @@ function ProfileLink({
 }) {
   const Icon = link.icon;
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
 
   const handleClick = async (e: React.MouseEvent<HTMLElement>) => {
     if (!link.copyOnClick) return;
@@ -434,7 +514,8 @@ function ProfileLink({
       if (!copiedOk) throw new Error("copy failed");
       setCopied(true);
       onCopy();
-      setTimeout(() => setCopied(false), 1500);
+      clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 1500);
     } catch {
       // Clipboard denied.
     } finally {
@@ -449,12 +530,12 @@ function ProfileLink({
           type="button"
           onClick={handleClick}
           title={link.user}
-          aria-label={`Copy ${link.user} to clipboard`}
+          aria-label={`Copy ${link.label} username ${link.user} to clipboard`}
           className="group flex flex-col items-center gap-2 text-center"
         >
           <span className="flex h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 text-text-2 transition-colors duration-200 group-hover:border-accent group-hover:text-accent">
             {copied ? (
-              <Code2 className="h-[14px] w-[14px] text-accent" />
+              <Check className="h-[14px] w-[14px] text-accent" aria-hidden />
             ) : (
               <Icon className="h-[14px] w-[14px]" />
             )}
@@ -470,12 +551,14 @@ function ProfileLink({
     );
   }
 
+  // mailto: must not open a blank tab; only web profiles open in a new one.
+  const external = link.href?.startsWith("http") ?? false;
   return (
     <li>
       <a
         href={link.href}
-        target="_blank"
-        rel="noopener noreferrer"
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
         title={link.user}
         aria-label={link.label}
         className="group flex flex-col items-center gap-2 text-center"

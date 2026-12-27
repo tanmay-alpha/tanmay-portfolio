@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { Reveal } from "@/components/ui/reveal";
 
 const COURSEWORK = [
   "Data Structures & Algorithms",
@@ -36,13 +36,7 @@ export function EducationSection() {
             <span className="eyebrow">Education</span>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-12 md:col-span-10"
-          >
+          <Reveal className="col-span-12 md:col-span-10">
             <div
               className="rounded-lg p-8 mx-auto"
               style={{
@@ -110,7 +104,7 @@ export function EducationSection() {
                 ))}
               </ul>
             </div>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

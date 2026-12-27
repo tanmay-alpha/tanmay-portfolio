@@ -7,25 +7,33 @@ export const dynamic = "force-dynamic";
 
 const GITHUB_USER = "tanmay-alpha";
 const EVENTS_URL = `https://api.github.com/users/${GITHUB_USER}/events/public`;
-const REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&type=owner`;
+// sort=pushed so the fan-out below hits the most recently pushed repos, not
+// the alphabetically first ones (the API's default sort is full_name).
+const REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&type=owner&sort=pushed&direction=desc`;
 
-// 5 min for events, 1 hr for stats. The route never 500s — it returns a
-// { fallback: true, ... } payload on failure so the UI degrades quietly.
+// Upstream responses are cached in the Next data cache (explicit
+// `next.revalidate` wins over force-dynamic). The route never 500s; it
+// returns a { fallback: true, ... } payload on failure so the UI degrades
+// quietly.
 const REVALIDATE_EVENTS = 300;
 const REVALIDATE_REPOS = 600;
 const REVALIDATE_COMMITS = 300;
-const REVALIDATE_STATS = 3600;
 
 // Per-IP rate limit. The data behind this endpoint is public, but the
-// route also acts as a proxy to GitHub's unauthenticated 60 req/hr
-// rate limit, so we cap clients BEFORE we burn our shared budget.
+// route proxies GitHub's unauthenticated 60 req/hr budget, so clients are
+// capped BEFORE they burn it. Set GITHUB_TOKEN to raise the budget to 5,000.
 const commitLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
 
-const GH_HEADERS: HeadersInit = {
-  Accept: "application/vnd.github+json",
-  "X-GitHub-Api-Version": "2022-11-28",
-  "User-Agent": "tanmay-portfolio",
-};
+function githubHeaders(): HeadersInit {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "tanmay-portfolio",
+  };
+  const token = process.env.GITHUB_TOKEN;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
 
 async function safeFetch(
   url: string,
@@ -51,7 +59,6 @@ async function safeFetch(
   }
 }
 
-
 export type CommitsResponse = {
   commits: Commit[];
   fetchedAt: string;
@@ -59,18 +66,42 @@ export type CommitsResponse = {
   fallback?: boolean;
   /** Why the feed is showing fallback UI. */
   reason?: "rate_limited" | "error" | "empty";
-  /** When GitHub's rate limit resets, as a Unix timestamp (seconds). */
-  resetAt?: number;
   error?: string;
 };
 
-export type StatsResponse = {
-  stars: number | null;
-  publicRepos: number | null;
-  fetchedAt: string;
-  cached: boolean;
-  fallback?: boolean;
-};
+const byNewest = (a: Commit, b: Commit) => (a.timestamp < b.timestamp ? 1 : -1);
+
+function ok(commits: Commit[], fetchedAt: string) {
+  return NextResponse.json<CommitsResponse>(
+    { commits: commits.slice(0, 10), fetchedAt, cached: false },
+    {
+      status: 200,
+      headers: {
+        "Cache-Control": `public, s-maxage=${REVALIDATE_EVENTS}, stale-while-revalidate=60`,
+      },
+    },
+  );
+}
+
+function fallback(
+  fetchedAt: string,
+  reason: NonNullable<CommitsResponse["reason"]>,
+  error?: string,
+) {
+  return NextResponse.json<CommitsResponse>(
+    { commits: [], fetchedAt, cached: false, fallback: true, reason, error },
+    {
+      status: 200,
+      headers:
+        reason === "rate_limited"
+          ? { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=30" }
+          : undefined,
+    },
+  );
+}
+
+// GitHub signals an exhausted rate limit with 403 or 429.
+const RATE_LIMIT_STATUSES = [403, 429];
 
 export async function GET(req: NextRequest) {
   const limit = commitLimiter(getClientIp(req));
@@ -83,55 +114,27 @@ export async function GET(req: NextRequest) {
       },
     );
   }
-  const wantStats = req.nextUrl.searchParams.get("stats") === "1";
-  if (wantStats) return getStats();
   return getCommits();
 }
 
 async function getCommits() {
   const fetchedAt = new Date().toISOString();
+  const headers = githubHeaders();
 
-  // 1) Try the events feed first — it's cheap and gives us multiple
-  //    commits per push.
+  // 1) Events feed first: one request covers every repo.
   const eventsRes = await safeFetch(
     EVENTS_URL,
-    { headers: GH_HEADERS, next: { revalidate: REVALIDATE_EVENTS } },
+    { headers, next: { revalidate: REVALIDATE_EVENTS } },
     6000,
   );
 
-  // Rate-limited: surface that to the UI with a reset time.
-  if (!eventsRes.ok && eventsRes.status === 403) {
-    return NextResponse.json<CommitsResponse>(
-      {
-        commits: [],
-        fetchedAt,
-        cached: false,
-        fallback: true,
-        reason: "rate_limited",
-        error: "rate-limited",
-      },
-      {
-        status: 200,
-        headers: {
-          "Cache-Control": `public, s-maxage=60, stale-while-revalidate=30`,
-        },
-      },
-    );
+  if (!eventsRes.ok && RATE_LIMIT_STATUSES.includes(eventsRes.status)) {
+    return fallback(fetchedAt, "rate_limited", "rate-limited");
   }
 
   if (eventsRes.ok) {
     if (!Array.isArray(eventsRes.data)) {
-      return NextResponse.json<CommitsResponse>(
-        {
-          commits: [],
-          fetchedAt,
-          cached: false,
-          fallback: true,
-          reason: "error",
-          error: "invalid_events_payload",
-        },
-        { status: 200 },
-      );
+      return fallback(fetchedAt, "error", "invalid_events_payload");
     }
 
     const events = eventsRes.data as Array<{
@@ -141,172 +144,74 @@ async function getCommits() {
       payload: unknown;
     }>;
 
-    const pushEvents = events.filter((e) => e && e.type === "PushEvent");
-
-    // Newest first: events are newest-first, but commits inside a push
-    // are oldest-first. Reverse each, then global-sort by timestamp.
-    const fromEvents: Commit[] = pushEvents
+    // Events are newest-first, but commits inside a push are oldest-first.
+    // Reverse each, then global-sort by timestamp.
+    const fromEvents: Commit[] = events
+      .filter((e) => e && e.type === "PushEvent")
       .flatMap((e) => mapPushEvent(e).reverse())
-      .sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1));
+      .sort(byNewest);
 
-    if (fromEvents.length > 0) {
-      return NextResponse.json<CommitsResponse>(
-        { commits: fromEvents.slice(0, 10), fetchedAt, cached: false },
-        {
-          status: 200,
-          headers: {
-            "Cache-Control": `public, s-maxage=${REVALIDATE_EVENTS}, stale-while-revalidate=60`,
-          },
-        },
-      );
-    }
+    if (fromEvents.length > 0) return ok(fromEvents, fetchedAt);
 
-    // Events endpoint returned OK but with no push events. This is the
-    // "haven't pushed in 90 days" case. Fall through to per-repo fetch.
+    // No push events in the 90-day events window: fall through.
   }
 
-  // 2) Fall back to the most recent commit per public repo. This catches
-  //    accounts with no recent activity in the events window but with
-  //    recent commits in their repos.
+  // 2) Latest commit of the most recently pushed public repos.
   const reposRes = await safeFetch(
     REPOS_URL,
-    { headers: GH_HEADERS, next: { revalidate: REVALIDATE_REPOS } },
+    { headers, next: { revalidate: REVALIDATE_REPOS } },
     6000,
   );
 
-  if (reposRes.ok) {
-    if (!Array.isArray(reposRes.data)) {
-      return NextResponse.json<CommitsResponse>(
-        {
-          commits: [],
-          fetchedAt,
-          cached: false,
-          fallback: true,
-          reason: "error",
-          error: "invalid_repos_payload",
-        },
-        { status: 200 },
-      );
+  if (!reposRes.ok) {
+    if (RATE_LIMIT_STATUSES.includes(reposRes.status)) {
+      return fallback(fetchedAt, "rate_limited", "rate-limited");
     }
-
-    const ownRepos = (reposRes.data as Array<{ name: string; fork?: boolean }>)
-      .filter((r) => r && r.name && !r.fork)
-      .slice(0, 8); // cap fan-out — we only need 10 commits total
-
-    // Fetch latest commit for each repo in parallel.
-    const perRepo = await Promise.all(
-      ownRepos.map((r) =>
-        safeFetch(
-          `https://api.github.com/repos/${GITHUB_USER}/${r.name}/commits?per_page=1`,
-          { headers: GH_HEADERS, next: { revalidate: REVALIDATE_COMMITS } },
-          4000,
-        ).then((res) => {
-          if (!res.ok) return null;
-          const arr = res.data as Array<{
-            sha: string;
-            html_url: string;
-            commit: { message: string; author: { name: string; email: string; date: string } };
-          }>;
-          const c = arr?.[0];
-          if (!c) return null;
-          return {
-            id: c.sha,
-            repo: r.name,
-            message: (c.commit.message ?? "").split("\n")[0] ?? "",
-            url: c.html_url,
-            sha7: c.sha.slice(0, 7),
-            timestamp: c.commit.author?.date ?? new Date().toISOString(),
-            additions: null,
-            deletions: null,
-          } as Commit;
-        }),
-      ),
-    );
-
-    const commits = perRepo
-      .filter((c): c is Commit => c !== null)
-      .sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1))
-      .slice(0, 10);
-
-    if (commits.length > 0) {
-      return NextResponse.json<CommitsResponse>(
-        { commits, fetchedAt, cached: false },
-        {
-          status: 200,
-          headers: {
-            "Cache-Control": `public, s-maxage=${REVALIDATE_EVENTS}, stale-while-revalidate=60`,
-          },
-        },
-      );
-    }
-
-    // Events empty + per-repo empty = genuinely no public commits.
-    return NextResponse.json<CommitsResponse>(
-      {
-        commits: [],
-        fetchedAt,
-        cached: false,
-        fallback: true,
-        reason: "empty",
-      },
-      { status: 200 },
-    );
+    return fallback(fetchedAt, "error", `http_${reposRes.status || eventsRes.status || 0}`);
   }
 
-  // 3) Both endpoints failed. Generic error fallback.
-  return NextResponse.json<CommitsResponse>(
-    {
-      commits: [],
-      fetchedAt,
-      cached: false,
-      fallback: true,
-      reason: "error",
-      error: `http_${reposRes.status || eventsRes.status || 0}`,
-    },
-    { status: 200 },
-  );
-}
-
-async function getStats() {
-  const res = await safeFetch(
-    REPOS_URL,
-    { headers: GH_HEADERS, next: { revalidate: REVALIDATE_STATS } },
-    8000,
-  );
-
-  const fetchedAt = new Date().toISOString();
-
-  if (!res.ok) {
-    return NextResponse.json<StatsResponse>(
-      { stars: null, publicRepos: null, fetchedAt, cached: false, fallback: true },
-      { status: 200 },
-    );
+  if (!Array.isArray(reposRes.data)) {
+    return fallback(fetchedAt, "error", "invalid_repos_payload");
   }
 
-  if (!Array.isArray(res.data)) {
-    return NextResponse.json<StatsResponse>(
-      { stars: null, publicRepos: null, fetchedAt, cached: false, fallback: true },
-      { status: 200 },
-    );
-  }
+  const ownRepos = (reposRes.data as Array<{ name: string; fork?: boolean }>)
+    .filter((r) => r && r.name && !r.fork)
+    .slice(0, 8); // cap fan-out: only the newest commit matters
 
-  const repos = res.data as Array<{ stargazers_count?: number; fork?: boolean; public?: boolean }>;
-  // Don't count forks — only stars on your own projects.
-  const stars = repos
-    .filter((r) => !r.fork)
-    .reduce((acc, r) => acc + (typeof r.stargazers_count === "number" ? r.stargazers_count : 0), 0);
-  // Count public non-fork repos. (The owner listing returns public repos;
-  // a future-proofing check on `public` keeps the math honest if GitHub
-  // changes the listing semantics.)
-  const publicRepos = repos.filter((r) => !r.fork && r.public !== false).length;
-
-  return NextResponse.json<StatsResponse>(
-    { stars, publicRepos, fetchedAt, cached: false },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": `public, s-maxage=${REVALIDATE_STATS}, stale-while-revalidate=120`,
-      },
-    },
+  const perRepo = await Promise.all(
+    ownRepos.map((r) =>
+      safeFetch(
+        `https://api.github.com/repos/${GITHUB_USER}/${encodeURIComponent(r.name)}/commits?per_page=1`,
+        { headers, next: { revalidate: REVALIDATE_COMMITS } },
+        4000,
+      ).then((res): Commit | null => {
+        if (!res.ok || !Array.isArray(res.data)) return null;
+        const c = res.data[0] as
+          | {
+              sha?: string;
+              html_url?: string;
+              commit?: { message?: string; author?: { date?: string } | null };
+            }
+          | undefined;
+        if (!c || typeof c.sha !== "string") return null;
+        const timestamp = c.commit?.author?.date;
+        if (typeof timestamp !== "string") return null;
+        return {
+          id: c.sha,
+          repo: `${GITHUB_USER}/${r.name}`,
+          message: (c.commit?.message ?? "").split("\n")[0] ?? "",
+          url: c.html_url ?? `https://github.com/${GITHUB_USER}/${r.name}/commit/${c.sha}`,
+          sha7: c.sha.slice(0, 7),
+          timestamp,
+          additions: null,
+          deletions: null,
+        };
+      }),
+    ),
   );
+
+  const commits = perRepo.filter((c): c is Commit => c !== null).sort(byNewest);
+  if (commits.length > 0) return ok(commits, fetchedAt);
+
+  return fallback(fetchedAt, "empty");
 }

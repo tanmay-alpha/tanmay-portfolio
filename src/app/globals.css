@@ -26,6 +26,9 @@
   --rust:          #D97757;
   --rust-dim:      rgba(217, 119, 87, 0.18);
 
+  /* Form validation errors. */
+  --error:         #F87171;
+
   /* Text hierarchy */
   --text-1:        #F0F2F8;
   --text-2:        #8892A4;
@@ -61,6 +64,7 @@ html[data-theme="light"] {
   --accent-dim:    rgba(184, 134, 42, 0.14);
   --accent-glow:   rgba(184, 134, 42, 0.10);
   --rust:          #A34529;
+  --error:         #B42318;
 
   --text-1:        #15182B;
   --text-2:        #4A5166;
@@ -457,6 +461,16 @@ body::after {
   .form-textarea {
     min-height: 140px;
     resize: vertical;
+  }
+
+  .form-input[aria-invalid="true"],
+  .form-textarea[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+
+  .form-error {
+    font-size: 12px;
+    color: var(--error);
   }
 
   .btn-submit {

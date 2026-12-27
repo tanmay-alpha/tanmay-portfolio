@@ -21,21 +21,21 @@ Status: [ ] open · [~] in progress · [x] done
 ## P1 (round 1 corrections: items below were wrongly ticked earlier)
 - [x] Design agent — Contact section copy, nav items, metadata/OG copy (done; light mode + mobile nav NOT yet tested)
 - [x] GPT — Contact validation/rate-limit tests, tsc fix, CI workflow
-- [ ] README/CLAUDE.md refresh (not done)
-- [ ] Lighthouse numbers (not done in round 1)
+- [x] README/CLAUDE.md refresh (done 2026-11-19, round 4)
+- [x] Lighthouse numbers (done in round 2)
 
 ## Round 2
-- [ ] **P0 Contact form E2E verification** — BLOCKED on owner: `vercel env ls` (project linked as tanmay-portfolio) still shows NO env vars. Needed names: RESEND_API_KEY, CONTACT_TO_EMAIL, optional CONTACT_FROM_EMAIL, NEXT_PUBLIC_TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY (see TURNSTILE_SETUP.md). After set + redeploy: submit test, confirm mail arrives.
+- [ ] **P0 Contact form E2E verification** — BLOCKED on owner: `vercel env ls` (project linked as tanmay-portfolio) still shows NO env vars. Needed names: RESEND_API_KEY, CONTACT_TO_EMAIL, optional CONTACT_FROM_EMAIL, NEXT_PUBLIC_TURNSTILE_SITE_KEY + TURNSTILE_SECRET (exact name; not `TURNSTILE_SECRET_KEY`, see TURNSTILE_SETUP.md). After set + redeploy: submit test, confirm mail arrives.
 - [x] P0 Lighthouse desktop+mobile and fixes — local prod build, desktop 100/100/100/100, mobile 100/100/100/100 (perf/a11y/best-practices/seo) after fixes; before: perf 100/94, a11y 94/94; mobile LCP 3014→907 ms. Lab numbers on localhost, not production.
 - [x] P0 Dark/light theme + mobile nav tested at 390/1280 in browser; contrast, focus trap, scroll lock fixed
 - [x] P1 Genuine screenshots captured (MAET x2, GatePass login, Crucible demo unused)
-- [x] P1 Case studies /work/maet, /work/gatepass (Crucible case study: not written, open)
+- [x] P1 Case studies /work/maet, /work/gatepass, /work/crucible (Crucible added round 4 from the repo README, using the captured demo screenshot)
 - [x] P1 Experience audit vs public/resume.pdf — Main. Aligned TradeVed (title "Quantitative Research Intern"), Dynamic Bubble, Shipd to resume wording; removed "live in production", ai-workspace workflow claim, Techfest/ECell numeric claims (not in resume). Education section lines removal assigned to PerfA11y.
 - [x] tests (22) + lint + build pass locally; deployment verification: see report
 - [x] README layout refreshed (CLAUDE.md untouched)
 
 ## P2 (carried)
-- [ ] Case-study pages / screenshots → Round 2 above
+- [x] Case-study pages / screenshots → Round 2 above
 
 ## Needs owner verification (not publishable as fact)
 - Techfest "top 4,000 of 50,000+", "+40% registrations", ECell "ran ops for 2 events": not in resume → removed from site.
@@ -52,5 +52,16 @@ Status: [ ] open · [~] in progress · [x] done
 - [x] External/internal links checked: all 200 (leetcode 403 / linkedin www 999 are bot blocks). OG image, resume.pdf, robots, 404 OK.
 - [x] Vercel project inspected: Next.js preset, Node 24.x, default build, no custom domains on account (only *.vercel.app), auto-deploy from main works.
 - [ ] BLOCKED (owner): Vercel env vars for contact form (still none) -> E2E email test.
-- [ ] Not done by choice: Lovable (not needed), Crucible case study, RegimeShift/Code-Review case studies, Plausible analytics not configured.
+- [ ] Not done by choice: Lovable (not needed), RegimeShift/Code-Review case studies, Plausible analytics not configured (owner env var).
 - [ ] public/Tanmay_CV.pdf is byte-identical to resume.pdf (duplicate; kept in case of external links).
+
+## Round 4 (2026-11-19 wrap-up)
+- [x] Footer "last commit" was always hidden: GitHub's Events API dropped `commits` from PushEvent payloads (Oct 2025). `mapPushEvent` now uses `payload.head`; repo fallback sorted by push date (was alphabetical); 429 treated as rate limit; optional `GITHUB_TOKEN`; dead `?stats=1` branch removed.
+- [x] `npm run dev` could not hydrate under the CSP: `'unsafe-eval'` added in development only. `X-Powered-By` disabled.
+- [x] Case-study pages had no `og:image` (segment openGraph replaced the root one); restored. Root layout no longer duplicates the file-based OG image; twitter creator fixed to @TanmayEquity; theme-color per color scheme; canonical URLs.
+- [x] Fraunces font was referenced (footer, education) but never loaded; now loaded via next/font (not preloaded).
+- [x] Contact form: client-side validation with per-field errors (server `issues` mapped too), `aria-invalid`/`aria-describedby`, status region, validation errors no longer rendered as a mailto link, copy confirmation uses a check icon, timers cleaned up, Email link no longer opens a blank tab, subject whitespace collapsed server-side. Limits shared in `src/lib/contact-form.ts`.
+- [x] Reduced motion: About, Education, Contact/More work/Stack headings now use `Reveal` (they ignored `prefers-reduced-motion`).
+- [x] Custom 404 and error pages; robots disallows `/api/`; sitemap no longer claims a fake `lastModified`; site URL centralised (`NEXT_PUBLIC_SITE_URL` override).
+- [x] Removed dead code: `src/lib/hooks.ts`, `src/data/now.json`.
+- [x] `.env.example`, `typecheck` script + CI step, `.gitignore` deduplicated, SECURITY.md/setup docs de-staled (LeetCode route, `/contact` path, three-mesh-bvh override).

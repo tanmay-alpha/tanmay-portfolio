@@ -146,3 +146,23 @@ test("mapPushEvent tolerates missing commit author metadata", () => {
   assert.equal(commits.length, 1);
   assert.equal(commits[0]?.timestamp, "2026-06-17T00:00:00Z");
 });
+
+test("mapPushEvent maps slim payloads (no commits array) to the pushed head", () => {
+  const commits = mapPushEvent({
+    created_at: "2026-11-19T02:16:11Z",
+    repo: { name: "tanmay-alpha/BlackBox-HFT" },
+    payload: {
+      repository_id: 1,
+      push_id: 2,
+      ref: "refs/heads/main",
+      head: "fcd50b1f9ef1d6b5cd1bc43fdb06f7cefcd09127",
+      before: "3881e59d51cbec3942a302ba4df45e8c58155f61",
+    },
+  });
+
+  assert.equal(commits.length, 1);
+  assert.equal(commits[0]?.sha7, "fcd50b1");
+  assert.equal(commits[0]?.timestamp, "2026-11-19T02:16:11Z");
+  assert.equal(commits[0]?.url, "https://github.com/tanmay-alpha/BlackBox-HFT/commit/fcd50b1f9ef1d6b5cd1bc43fdb06f7cefcd09127");
+  assert.deepEqual(mapPushEvent({ created_at: "x", repo: { name: "a/b" }, payload: {} }), []);
+});

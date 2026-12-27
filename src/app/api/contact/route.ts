@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Resend } from "resend";
 import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
 import { RequestBodyTooLargeError, readTextWithinLimit } from "@/lib/request-body";
+import { CONTACT_LIMITS, CONTACT_MESSAGES } from "@/lib/contact-form";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,13 +17,21 @@ export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = 32 * 1024;
 
 const ContactSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(120),
-  email: z.string().trim().email("Invalid email").max(200),
+  name: z
+    .string()
+    .trim()
+    .min(1, CONTACT_MESSAGES.nameRequired)
+    .max(CONTACT_LIMITS.nameMax, CONTACT_MESSAGES.nameTooLong),
+  email: z
+    .string()
+    .trim()
+    .email(CONTACT_MESSAGES.emailInvalid)
+    .max(CONTACT_LIMITS.emailMax, CONTACT_MESSAGES.emailTooLong),
   message: z
     .string()
     .trim()
-    .min(10, "Message must be at least 10 characters")
-    .max(5000, "Message is too long"),
+    .min(CONTACT_LIMITS.messageMin, CONTACT_MESSAGES.messageTooShort)
+    .max(CONTACT_LIMITS.messageMax, CONTACT_MESSAGES.messageTooLong),
   // Honeypot — checked before schema validation, but typed as a free string
   // so the schema doesn't reject bots with a 400 (which would give away the
   // trap).
@@ -211,7 +220,9 @@ export async function POST(req: NextRequest) {
         "Portfolio Contact <onboarding@resend.dev>",
       to: [toEmail],
       replyTo: email,
-      subject: `[portfolio] ${name} — ${email}`,
+      // Collapse whitespace so a newline in the name cannot break the
+      // subject header (Resend rejects multi-line subjects).
+      subject: `[portfolio] ${name.replace(/\s+/g, " ")} — ${email}`,
       text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
       html: `
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>

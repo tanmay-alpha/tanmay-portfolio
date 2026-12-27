@@ -21,9 +21,9 @@ This is a personal portfolio site. The realistic threats are:
   field, optional Cloudflare Turnstile, request-size cap, and Zod
   input validation. The form is a low-value target.
 - **Burning third-party API quotas** — `/api/commits` proxies GitHub
-  (unauthenticated, 60 req/hr cap) and `/api/leetcode` proxies a
-  free LeetCode API. Both are per-IP rate limited to prevent one
-  client from exhausting the upstream budget.
+  (60 req/hr unauthenticated, 5,000 with the optional `GITHUB_TOKEN`).
+  It is per-IP rate limited and its upstream responses are cached, so
+  one client cannot exhaust the upstream budget.
 - **DoS via Vercel function invocations** — every API route costs
   function time. The rate limits above also bound this.
 - **Framework CVEs** — pinned to the latest 15.5.x with `npm audit`
@@ -98,10 +98,11 @@ report-uri /api/csp-report;
   reveal animations, the aurora orb's WebGL position). Without
   it, ~50 console errors fire on every page load and reveal
   animations stop working.
-- **`'unsafe-eval'` is NOT allowed** in any directive. We don't
-  use `eval`, `new Function`, or runtime template compilation
-  anywhere. (Dev mode's React Refresh injects eval, but that
-  only runs on `localhost`, never in production.)
+- **`'unsafe-eval'` is NOT allowed in production.** We don't use
+  `eval`, `new Function`, or runtime template compilation anywhere.
+  `next.config.js` adds `'unsafe-eval'` to `script-src` only when
+  `NODE_ENV === "development"`, because `next dev` (webpack eval
+  source maps, React Refresh) cannot hydrate without it.
 - **No remote script sources by default.** `https://plausible.io`
   is appended to `script-src` and `connect-src` only when
   `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set. `https://challenges.cloudflare.com`
@@ -160,7 +161,9 @@ Order of checks (cheapest / most-likely-to-reject first):
    filled, the route silently returns `200 {ok:true}` without
    sending any email.
 4. **Zod input validation** — name (≤120), email (≤200, valid
-   format), message (10–5000 chars). 400 on failure.
+   format), message (10–5000 chars). 400 on failure, with per-field
+   `issues` that the form shows next to each input. The limits live in
+   `src/lib/contact-form.ts` and are shared with the client pre-check.
 5. **Per-IP rate limit** — 3 requests per 10 minutes per IP.
 6. **Cloudflare Turnstile** (only when both Turnstile env vars are set) —
    server verifies the `turnstileToken` against
@@ -176,17 +179,18 @@ Order of checks (cheapest / most-likely-to-reject first):
 See [`TURNSTILE_SETUP.md`](./TURNSTILE_SETUP.md) for how to wire
 the Turnstile env vars.
 
-### `GET /api/commits`, `GET /api/leetcode`
+### `GET /api/commits`
 
-- Per-IP rate limit (30/min for commits, 10/min for leetcode).
-  Returns 429 with `Retry-After`.
-- Cache-Control headers prevent abuse through CDN-cached responses.
-- Both routes **never throw** — failures are caught and returned as
-  `{ fallback: true, reason: "..." }` so the UI degrades quietly
-  rather than triggering a 5xx alarm.
-- Upstream calls are bounded by AbortController timeouts so slow
-  GitHub, LeetCode, or Render responses fall back instead of holding
-  a serverless function open until platform timeout.
+- Per-IP rate limit (30/min). Returns 429 with `Retry-After`.
+- Upstream GitHub responses are cached in the Next data cache
+  (5–10 min) and the route response carries `s-maxage`, so repeat
+  visits do not reach GitHub.
+- The route **never throws** — failures (including GitHub's 403/429
+  rate-limit responses) are returned as `{ fallback: true, reason }`
+  so the footer label simply hides.
+- Upstream calls are bounded by AbortController timeouts so a slow
+  GitHub response falls back instead of holding a serverless
+  function open until platform timeout.
 
 ### `POST /api/csp-report`
 
@@ -221,22 +225,30 @@ unset has historically been an SSRF vector.
   and major dependency updates are reviewed through the lockfile diff.
 - `package.json` declares Node `>=20.9.0`, matching the runtime
   requirements of Resend and Sharp.
-- `overrides.three-mesh-bvh` forces 0.8.x so Drei does not install
-  the deprecated 0.7.x line against the current Three.js runtime.
+- No other `overrides` are needed since the WebGL dependencies
+  (`three`, `@react-three/*`) were removed.
 
 ## Secrets
 
-- `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `TURNSTILE_SECRET`, and
-  `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the only env vars with
-  server-side impact) live in Vercel environment variables. They
-  are **not** in the repo, `.env*` files, or CI logs.
-- `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` and
-  `NEXT_PUBLIC_TURNSTILE_SITE_KEY` are the only public env vars.
-  By design, they must be public for the analytics / captcha
-  scripts to load.
+- `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`,
+  `TURNSTILE_SECRET`, `GITHUB_TOKEN` and
+  `NEXT_PUBLIC_TURNSTILE_SITE_KEY` live in Vercel environment
+  variables. They are **not** in the repo or CI logs; `.env.example`
+  lists the names with empty values.
+- `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and
+  `NEXT_PUBLIC_SITE_URL` are the only public env vars. By design,
+  they must be public for the analytics / captcha scripts and the
+  canonical metadata.
 - No client-side code reads any non-`NEXT_PUBLIC_*` variable.
 
 ## Audit history
+- 2026-11-19 — Wrap-up pass. `/api/commits` handles GitHub's slim
+  PushEvent payloads (no `commits` array since Oct 2025), treats 429
+  as a rate limit, sorts the repo fallback by push date and accepts an
+  optional `GITHUB_TOKEN`; the unused `?stats=1` branch was removed.
+  CSP gains `'unsafe-eval'` in development only. `X-Powered-By` is no
+  longer sent. Contact subjects collapse whitespace, and validation
+  limits are shared with the client.
 - 2026-06-17 — Full hardening audit. Added streaming body caps for
   `/api/contact` and `/api/csp-report`, sanitized CSP report logging,
   Turnstile and LeetCode fetch timeouts, Turnstile config mismatch

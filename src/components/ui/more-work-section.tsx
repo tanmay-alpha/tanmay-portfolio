@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { Reveal } from "@/components/ui/reveal";
 import { useEffect, useRef } from "react";
 
 type Project = {
@@ -94,15 +94,9 @@ export function MoreWorkSection() {
             <span className="eyebrow">More work</span>
           </div>
           <div className="col-span-12 md:col-span-10">
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="section-heading"
-            >
+            <Reveal as="h2" y={12} className="section-heading">
               More projects.
-            </motion.h2>
+            </Reveal>
           </div>
         </div>
 

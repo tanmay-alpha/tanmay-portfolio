@@ -92,10 +92,15 @@ const SECURITY_HEADERS = [
       const turnstileHost = "https://challenges.cloudflare.com";
       const hasPlausible = !!process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
       const hasTurnstile = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+      // `next dev` evaluates modules with eval() (webpack eval source maps,
+      // React Refresh). Without 'unsafe-eval' the dev page never hydrates.
+      // Production builds never get it.
+      const isDev = process.env.NODE_ENV === "development";
 
       const scriptSrc = [
         "'self'",
         "'unsafe-inline'",
+        isDev ? "'unsafe-eval'" : null,
         hasPlausible ? plausibleHost : null,
         hasTurnstile ? turnstileHost : null,
       ].filter(Boolean).join(" ");
@@ -134,6 +139,7 @@ const SECURITY_HEADERS = [
 
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
 
   images: {
     // Explicit empty allowlist: the only image on the site is /tanmay.jpg
