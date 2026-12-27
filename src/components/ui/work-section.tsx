@@ -23,11 +23,11 @@ const MAET: Project = {
   subtitle: "Paper trading for Indian stocks",
   text: [
     "My main project. Look up an NSE stock, try a trading idea on old prices, then paper trade it with Indian charges taken out. No real money anywhere.",
-    "If the only price it can get is a delayed one, it refuses your order.",
+    "If the only price it can get is a delayed one, it won\u2019t fill your order.",
   ],
   stack: "TypeScript, React 19, PostgreSQL, Redis",
   github: "https://github.com/tanmay-alpha/MAET",
-  live: { label: "Open it", href: "https://maet-pi.vercel.app" },
+  live: { label: "Open the app", href: "https://maet-pi.vercel.app" },
   caseStudy: "/work/maet",
 };
 
@@ -75,8 +75,8 @@ export function WorkSection() {
       <div className="shell">
         <h2 className="section-heading">Things I&rsquo;ve made</h2>
         <p className="body-text mt-4">
-          The first three are live. They run on free servers that go to sleep,
-          so give them a minute to wake up.
+          The first three are live. MAET and GatePass run on free servers that
+          go to sleep, so give them a minute to wake up.
         </p>
 
         <div className="mt-10 grid gap-x-8 gap-y-16 md:mt-14 md:grid-cols-2 md:gap-y-24">
@@ -160,7 +160,7 @@ function ProjectBody({ project }: { project: Project }) {
           rel="noopener noreferrer"
           className="text-link"
         >
-          Code<span className="sr-only"> ({project.name})</span>
+          Source<span className="sr-only"> ({project.name})</span>
         </a>
       </div>
     </div>

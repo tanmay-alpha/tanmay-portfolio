@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 
 // Allowlist of domains that Next/Image's optimizer may fetch from. Empty
-// for now because the only image on the site is /tanmay.jpg (self-hosted).
+// for now because every image on the site is self-hosted in /public.
 // Add patterns here if/when external images are introduced — never leave
 // it unset, since the default has changed across Next versions and an
 // unset value historically allowed arbitrary remote hosts (SSRF surface).
@@ -141,8 +141,8 @@ const nextConfig = {
   poweredByHeader: false,
 
   images: {
-    // Explicit empty allowlist: the only image on the site is /tanmay.jpg
-    // in /public. No remote images → no SSRF surface via /_next/image.
+    // Explicit empty allowlist: every image is served from /public.
+    // No remote images → no SSRF surface via /_next/image.
     remotePatterns: IMAGE_REMOTE_PATTERNS,
     // No formats array — let Next pick based on Accept header. Less to
     // mis-configure.

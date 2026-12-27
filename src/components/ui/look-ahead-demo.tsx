@@ -24,7 +24,7 @@ const MODES = {
   peek: {
     label: "Cheating",
     fillBar: SIGNAL_BAR,
-    note: "It buys at the start of the day because of how the day ended. You can't do that.",
+    note: "It buys at the start of the day because of how the day ended. You can’t do that.",
   },
   honest: {
     label: "How MAET does it",
@@ -94,7 +94,7 @@ export function LookAheadDemo() {
           className="text-[17px] sm:text-[13px]"
           fill="var(--text-3)"
         >
-          Buy if close is above
+          Buy above this line
         </text>
         {CANDLES.map((candle, bar) => {
           const rising = candle.close >= candle.open;
@@ -132,13 +132,13 @@ export function LookAheadDemo() {
         </text>
       </svg>
 
-      <figcaption className="mt-5 grid gap-x-6 gap-y-2 border-t border-border pt-5 sm:grid-cols-[auto_1fr]">
+      <figcaption className="mt-5 grid gap-x-6 gap-y-2 border-t border-border pt-5 sm:grid-cols-[132px_1fr]">
         <p aria-live="polite" className="text-[14px] text-text-2">
-          <span className="block text-[44px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-text-1">
+          <span className="block text-[44px] font-extrabold leading-none tracking-[-0.02em] text-text-1">
             +{gain.toFixed(1)}%
           </span>
           <span className="mt-1.5 block">
-            bought at <span className="tabular-nums">{fillPrice.toFixed(1)}</span>
+            bought at {fillPrice.toFixed(1)}
           </span>
         </p>
         <p className="text-[14px] leading-[1.6] text-text-2 sm:min-h-[68px]">

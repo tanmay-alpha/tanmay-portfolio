@@ -20,7 +20,7 @@ export default function NotFound() {
             Go home
           </Link>
           <Link href="/#work" className="btn-secondary">
-            See selected work
+            See my work
           </Link>
         </div>
       </div>

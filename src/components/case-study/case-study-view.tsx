@@ -18,7 +18,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       <main id="top" className="pb-20 pt-24 md:pb-28 md:pt-28">
         <article className="shell">
           <Link href="/#work" className="text-link">
-            Back to selected work
+            Back to my work
           </Link>
 
           <header className="mt-6">
@@ -66,7 +66,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
                     }
                     className="visual h-auto w-full"
                   />
-                  <figcaption className="mt-3 max-w-[75ch] text-[14px] leading-[1.6] text-text-3">
+                  <figcaption className="mt-3 max-w-[65ch] text-[14px] leading-[1.6] text-text-3">
                     {shot.caption}
                   </figcaption>
                 </figure>
@@ -118,7 +118,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
                 </section>
               ))}
 
-              <p className="mt-16 max-w-[75ch] break-words border-t border-border pt-6 text-[14px] leading-[1.7] text-text-3">
+              <p className="mt-16 max-w-[65ch] break-words border-t border-border pt-6 text-[14px] leading-[1.7] text-text-3">
                 {study.sources}
               </p>
             </div>

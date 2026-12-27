@@ -69,7 +69,7 @@ export function ExperienceSection() {
                   <p className="mt-1 text-[15px] text-text-1">{entry.role}</p>
                 )}
                 {entry.dates && (
-                  <p className="mt-1 text-[14px] tabular-nums text-text-3">
+                  <p className="mt-1 text-[14px] text-text-3">
                     {entry.dates}
                   </p>
                 )}

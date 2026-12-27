@@ -79,4 +79,4 @@ Status: [ ] open · [~] in progress · [x] done
 - [x] Copy rewritten in plain first person, using lines from Tanmay's own LinkedIn posts.
 - [x] Added BlackBox HFT, GridStorm, PassagePort, StackTriage and a Flight Agent Evaluator case study; stale project facts corrected.
 - [ ] Owner: resume says the TradeVed internship was remote, LinkedIn says onsite in Noida. The site now states neither.
-- [ ] MAET screener screenshot is from November and shows "Sign-in coming soon".
+- [x] MAET screener screenshot retaken on 2026-12-28; the old one showed "Sign-in coming soon".

@@ -6,7 +6,7 @@ export function MaetVisual() {
     <div className="mat aspect-[10/11] bg-[var(--mat-blue)] sm:aspect-[2/1]">
       <Image
         src="/screenshots/maet-stock.webp"
-        alt="MAET stock page for Reliance with a one-year candlestick chart and the source of every number."
+        alt="MAET stock page for Reliance with a one-year candlestick chart and a panel saying where the data came from."
         width={1920}
         height={1200}
         sizes="(min-width: 1200px) 900px, 78vw"
@@ -96,7 +96,7 @@ export function EvaluatorVisual() {
           </div>
         ))}
       </dl>
-      <ul className="mt-5 space-y-2 font-mono text-[12px] text-text-2 sm:text-[14px]">
+      <ul className="mt-5 space-y-2 font-mono text-[13px] text-text-2 sm:text-[14px]">
         {FAILURES.map((code) => (
           <li key={code} className="[overflow-wrap:anywhere]">
             {code}
